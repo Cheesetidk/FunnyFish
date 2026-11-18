@@ -1,0 +1,7 @@
+{
+  "name": "Vertx.Debugging.Runtime",
+  "references": [
+    "Unity.Mathematics"
+  ],
+  "allowUnsafeCode": true
+}

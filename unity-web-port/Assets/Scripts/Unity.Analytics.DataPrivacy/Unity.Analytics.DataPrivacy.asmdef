@@ -1,0 +1,7 @@
+{
+  "name": "Unity.Analytics.DataPrivacy",
+  "references": [
+    "UnityEngine.UI"
+  ],
+  "allowUnsafeCode": true
+}

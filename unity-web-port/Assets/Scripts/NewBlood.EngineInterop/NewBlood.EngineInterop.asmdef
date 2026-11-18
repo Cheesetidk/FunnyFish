@@ -1,0 +1,8 @@
+{
+  "name": "NewBlood.EngineInterop",
+  "references": [],
+  "excludePlatforms": [
+    "WebGL"
+  ],
+  "allowUnsafeCode": true
+}

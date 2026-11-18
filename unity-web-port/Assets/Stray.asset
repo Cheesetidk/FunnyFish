@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e07e7aa04a3dcfacc826789b2d1e8174, type: 3}
+  m_Name: Stray
+  m_EditorClassIdentifier:
+  identifier: ultrakill.stray
+  spawnableObjectType: 1
+  unlockableType: 0
+  sandboxOnly: 0
+  objectName: Stray
+  type: Lesser Husk
+  description: "While their tall stature may seem intimidating, Strays are afraid of most danger and will try to stay at a safe distance, only attacking via projectiles formed with Hell Energy. \n\n\nAlthough controlling and manifesting this energy is a complicated task, Strays have very low intelligence and are only able to do so via pure instinct. \n\n\nNevertheless, humans were unable to replicate this level of accuracy and control, particularily the Stray's ability to cause the energy orbs to selectively ignore other Husks."
+  strategy: "- Most weapons will be effective against them, but a Revolver headshot is the quickest and surest way to eliminate a Stray. \n\n\n- Due to their static nature and slow rate of attacking, they are an excellent target for projectile parrying."
+  gameObject: {fileID: 1709254077376921, guid: 4027b8e573ddc4e4d96ace383cb9d9f5, type: 2}
+  preview: {fileID: 1709254077376921, guid: f71371e2c330ee442945f912b3c93d09, type: 2}
+  iconKey:
+  gridIcon: {fileID: 21300000, guid: 1f87bea519a14294dbeb925ee37d8912, type: 3}
+  backgroundColor: {r: 0.8980392, g: 0.65882355, b: 0.65882355, a: 1}
+  enemyType: 13
+  fullEnemyComponent: 0
+  spawnableType: 0
+  armOffset: {x: 0, y: 0, z: 0}
+  armRotationOffset: {x: 0, y: 0, z: 0}
+  menuOffset: {x: 0, y: 0, z: 0}
+  menuScale: {x: 1.5, y: 1.5, z: 1.5}
+  spawnOffset: 0
+  isWater: 0
+  triggerOnly: 0
+  alwaysKinematic: 0
+  defaultSettings: []

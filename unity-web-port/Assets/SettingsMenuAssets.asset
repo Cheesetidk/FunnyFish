@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b6935c0a9d1305b77bda30673e499c0, type: 3}
+  m_Name: SettingsMenuAssets
+  m_EditorClassIdentifier:
+  itemPrefab: {fileID: 114243736805655561, guid: 49ce1080b4a46174a81299d724bbfc93, type: 2}
+  categoryTitlePrefab: {fileID: 114372920208702427, guid: 276fd5c90fdae6741a9ad315c83cf6ee, type: 2}
+  togglePrefab: {fileID: 114243736805655561, guid: 2903bb4447846914f911d131451e0cec, type: 2}
+  dropdownPrefab: {fileID: 114336590748365959, guid: 4708edb44bda9e249a3027436fbc6a4b, type: 2}
+  sliderPrefab: {fileID: 114025901758691103, guid: 22aa53850bd65f44488788d90b5e3804, type: 2}
+  actionButtonPrefab: {fileID: 114243736805655561, guid: 7c47f0a26854aaa4eaab7cd4f80cac8d, type: 2}
+  resetButtonPrefab: {fileID: 114703437598541787, guid: 95b1a2a15a21b444f80a7560b08caca3, type: 2}
+  smallResetButtonPrefab: {fileID: 114703437598541787, guid: 3e75c7e97b2955241aafcebb928ecb58, type: 2}

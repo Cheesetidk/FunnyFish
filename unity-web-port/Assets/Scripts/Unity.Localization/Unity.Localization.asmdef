@@ -1,0 +1,11 @@
+{
+  "name": "Unity.Localization",
+  "references": [
+    "Unity.ResourceManager",
+    "Unity.Addressables",
+    "Unity.TextMeshPro",
+    "Newtonsoft.Json",
+    "UnityEngine.UI"
+  ],
+  "allowUnsafeCode": true
+}

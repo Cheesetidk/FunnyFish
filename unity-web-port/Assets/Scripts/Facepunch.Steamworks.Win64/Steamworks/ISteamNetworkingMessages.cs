@@ -1,0 +1,113 @@
+using System;
+using System.Runtime.InteropServices;
+using Steamworks.Data;
+
+namespace Steamworks
+{
+	internal class ISteamNetworkingMessages : SteamInterface
+	{
+		internal ISteamNetworkingMessages(bool IsGameServer)
+		{
+			SetupInterface(IsGameServer);
+		}
+
+#if !UNITY_WEBGL
+		[DllImport("steam_api64", CallingConvention = CallingConvention.Cdecl)]
+		internal static extern IntPtr SteamAPI_SteamNetworkingMessages_SteamAPI_v002();
+#else
+		internal static IntPtr SteamAPI_SteamNetworkingMessages_SteamAPI_v002() => default;
+#endif
+
+		public override IntPtr GetUserInterfacePointer()
+		{
+			return SteamAPI_SteamNetworkingMessages_SteamAPI_v002();
+		}
+
+#if !UNITY_WEBGL
+		[DllImport("steam_api64", CallingConvention = CallingConvention.Cdecl)]
+		internal static extern IntPtr SteamAPI_SteamGameServerNetworkingMessages_SteamAPI_v002();
+#else
+		internal static IntPtr SteamAPI_SteamGameServerNetworkingMessages_SteamAPI_v002() => default;
+#endif
+
+		public override IntPtr GetServerInterfacePointer()
+		{
+			return SteamAPI_SteamGameServerNetworkingMessages_SteamAPI_v002();
+		}
+
+#if !UNITY_WEBGL
+		[DllImport("steam_api64", CallingConvention = CallingConvention.Cdecl, EntryPoint = "SteamAPI_ISteamNetworkingMessages_SendMessageToUser")]
+		private static extern Result _SendMessageToUser(IntPtr self, ref NetIdentity identityRemote, [In][Out] IntPtr[] pubData, uint cubData, int nSendFlags, int nRemoteChannel);
+#else
+		private static Result _SendMessageToUser(IntPtr self, ref NetIdentity identityRemote, IntPtr[] pubData, uint cubData, int nSendFlags, int nRemoteChannel) => default;
+#endif
+
+		internal Result SendMessageToUser(ref NetIdentity identityRemote, [In][Out] IntPtr[] pubData, uint cubData, int nSendFlags, int nRemoteChannel)
+		{
+			return _SendMessageToUser(Self, ref identityRemote, pubData, cubData, nSendFlags, nRemoteChannel);
+		}
+
+#if !UNITY_WEBGL
+		[DllImport("steam_api64", CallingConvention = CallingConvention.Cdecl, EntryPoint = "SteamAPI_ISteamNetworkingMessages_ReceiveMessagesOnChannel")]
+		private static extern int _ReceiveMessagesOnChannel(IntPtr self, int nLocalChannel, IntPtr ppOutMessages, int nMaxMessages);
+#else
+		private static int _ReceiveMessagesOnChannel(IntPtr self, int nLocalChannel, IntPtr ppOutMessages, int nMaxMessages) => default;
+#endif
+
+		internal int ReceiveMessagesOnChannel(int nLocalChannel, IntPtr ppOutMessages, int nMaxMessages)
+		{
+			return _ReceiveMessagesOnChannel(Self, nLocalChannel, ppOutMessages, nMaxMessages);
+		}
+
+#if !UNITY_WEBGL
+		[DllImport("steam_api64", CallingConvention = CallingConvention.Cdecl, EntryPoint = "SteamAPI_ISteamNetworkingMessages_AcceptSessionWithUser")]
+		[return: MarshalAs(UnmanagedType.I1)]
+		private static extern bool _AcceptSessionWithUser(IntPtr self, ref NetIdentity identityRemote);
+#else
+		private static bool _AcceptSessionWithUser(IntPtr self, ref NetIdentity identityRemote) => default;
+#endif
+
+		internal bool AcceptSessionWithUser(ref NetIdentity identityRemote)
+		{
+			return _AcceptSessionWithUser(Self, ref identityRemote);
+		}
+
+#if !UNITY_WEBGL
+		[DllImport("steam_api64", CallingConvention = CallingConvention.Cdecl, EntryPoint = "SteamAPI_ISteamNetworkingMessages_CloseSessionWithUser")]
+		[return: MarshalAs(UnmanagedType.I1)]
+		private static extern bool _CloseSessionWithUser(IntPtr self, ref NetIdentity identityRemote);
+#else
+		private static bool _CloseSessionWithUser(IntPtr self, ref NetIdentity identityRemote) => default;
+#endif
+
+		internal bool CloseSessionWithUser(ref NetIdentity identityRemote)
+		{
+			return _CloseSessionWithUser(Self, ref identityRemote);
+		}
+
+#if !UNITY_WEBGL
+		[DllImport("steam_api64", CallingConvention = CallingConvention.Cdecl, EntryPoint = "SteamAPI_ISteamNetworkingMessages_CloseChannelWithUser")]
+		[return: MarshalAs(UnmanagedType.I1)]
+		private static extern bool _CloseChannelWithUser(IntPtr self, ref NetIdentity identityRemote, int nLocalChannel);
+#else
+		private static bool _CloseChannelWithUser(IntPtr self, ref NetIdentity identityRemote, int nLocalChannel) => default;
+#endif
+
+		internal bool CloseChannelWithUser(ref NetIdentity identityRemote, int nLocalChannel)
+		{
+			return _CloseChannelWithUser(Self, ref identityRemote, nLocalChannel);
+		}
+
+#if !UNITY_WEBGL
+		[DllImport("steam_api64", CallingConvention = CallingConvention.Cdecl, EntryPoint = "SteamAPI_ISteamNetworkingMessages_GetSessionConnectionInfo")]
+		private static extern ConnectionState _GetSessionConnectionInfo(IntPtr self, ref NetIdentity identityRemote, ref ConnectionInfo pConnectionInfo, ref ConnectionStatus pQuickStatus);
+#else
+		private static ConnectionState _GetSessionConnectionInfo(IntPtr self, ref NetIdentity identityRemote, ref ConnectionInfo pConnectionInfo, ref ConnectionStatus pQuickStatus) => default;
+#endif
+
+		internal ConnectionState GetSessionConnectionInfo(ref NetIdentity identityRemote, ref ConnectionInfo pConnectionInfo, ref ConnectionStatus pQuickStatus)
+		{
+			return _GetSessionConnectionInfo(Self, ref identityRemote, ref pConnectionInfo, ref pQuickStatus);
+		}
+	}
+}
