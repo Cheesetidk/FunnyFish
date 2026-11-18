@@ -459,12 +459,22 @@
         window.__ultrakillWebStatus.pointerLocked = getPointerLockElement() === canvas;
       }
 
+      // Lock gameplay + Ctrl+W/R/etc. keys without trapping Tab/Alt/Meta (Alt+Tab, Ctrl+Tab, Ctrl+Shift+Tab).
+      var GAME_LOCKED_KEYS = [
+        "Escape",
+        "KeyW", "KeyA", "KeyS", "KeyD",
+        "KeyQ", "KeyE", "KeyR", "KeyF", "KeyG", "KeyT", "KeyN", "KeyC", "KeyV",
+        "Space", "ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight",
+        "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6",
+        "Backquote"
+      ];
+
       function lockKeyboardSafe() {
         if (!webSettings.ctrlWSafeCapture || !navigator.keyboard || typeof navigator.keyboard.lock !== "function") {
           return;
         }
         try {
-          var lockPromise = navigator.keyboard.lock();
+          var lockPromise = navigator.keyboard.lock(GAME_LOCKED_KEYS);
           if (lockPromise && typeof lockPromise.then === "function") {
             lockPromise.then(function () {
               window.__ultrakillWebStatus.keyboardLocked = true;
@@ -608,7 +618,25 @@
         focusAndLockCanvas(true, shouldFullscreen);
       }
 
+      function isSystemSwitchShortcut(event) {
+        var isTab = event.key === "Tab" || event.code === "Tab" || event.keyCode === 9;
+        if (isTab && (event.altKey || event.ctrlKey || event.metaKey)) {
+          return true;
+        }
+        return false;
+      }
+
+      function isModifierOnlyAltOrMeta(event) {
+        var key = event.key;
+        var code = event.code;
+        return key === "Alt" || key === "Meta" || key === "OS" ||
+          code === "AltLeft" || code === "AltRight" || code === "MetaLeft" || code === "MetaRight";
+      }
+
       function shouldPreventBrowserKeyDefault(event) {
+        if (isSystemSwitchShortcut(event) || isModifierOnlyAltOrMeta(event)) {
+          return false;
+        }
         if (event.ctrlKey || event.metaKey || event.altKey) {
           return true;
         }
@@ -651,7 +679,25 @@
         event.preventDefault();
       });
 
+      function forwardOrBypassSystemSwitch(event) {
+        if (isSystemSwitchShortcut(event)) {
+          // Block Unity's own capture/bubble key listener from calling preventDefault() on Alt+Tab / Ctrl+Tab / Ctrl+Shift+Tab.
+          event.stopImmediatePropagation();
+          return true;
+        }
+        return false;
+      }
+
+      window.addEventListener("keypress", forwardOrBypassSystemSwitch, true);
+      window.addEventListener("keyup", forwardOrBypassSystemSwitch, true);
+
       window.addEventListener("keydown", function (event) {
+        if (forwardOrBypassSystemSwitch(event)) {
+          return;
+        }
+        if (isModifierOnlyAltOrMeta(event)) {
+          return;
+        }
         if (isOverlayActive() || isInteractiveShellTarget(event.target)) {
           return;
         }
@@ -665,12 +711,8 @@
         }
 
         hasUserInteracted = true;
-        lastGestureWasNonEsc = true;
         if (webSettings.ctrlWSafeCapture && shouldPreventBrowserKeyDefault(event)) {
           event.preventDefault();
-        }
-        if (!event.repeat) {
-          focusAndLockCanvas(true, true);
         }
       }, true);
 
