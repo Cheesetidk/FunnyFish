@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f725925777562c032de3ed8a6ee98a3, type: 3}
+  m_Name: Major Assists
+  m_EditorClassIdentifier:
+  title: Major Assists
+  titleDecorator: --
+  description:
+  group: {fileID: 11400000, guid: 9eadd10498597fd408369f03657491f9, type: 2}
+  items:
+  - {fileID: 11400000, guid: a1aae5e9a90675c44a3e11816fab2c01, type: 2}
+  - {fileID: 11400000, guid: 4e3ece730a4b01c4b951e169843e33ee, type: 2}
+  - {fileID: 11400000, guid: 62db338841889444599fff16fa4554df, type: 2}
+  - {fileID: 11400000, guid: 7548a5bbe1e230840b1ad14c62a49e2f, type: 2}
+  - {fileID: 11400000, guid: 182e5048e65ff884da80b3c6bac68e4e, type: 2}
+  - {fileID: 11400000, guid: f0a102d8d18b99143b89e5ce899d7dad, type: 2}
+  - {fileID: 11400000, guid: 39990eafa2823b9458045d1078aef6fd, type: 2}
+  - {fileID: 11400000, guid: 1f62b3f2c1d1ad14384840e8f25b7ba7, type: 2}
+  unusedItems: []
