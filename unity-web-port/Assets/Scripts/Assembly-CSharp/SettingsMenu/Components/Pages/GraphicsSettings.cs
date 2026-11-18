@@ -13,7 +13,7 @@ namespace SettingsMenu.Components.Pages
 
 		public static bool simpleNailPhysics = true;
 
-		public static bool bloodEnabled = true;
+		public static bool bloodEnabled = false;
 
 		private SettingsMenu settingsMenu;
 

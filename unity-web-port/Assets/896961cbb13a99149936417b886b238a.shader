@@ -49,9 +49,8 @@ Shader "ULTRAKILL/Oilstain_Fallback" {
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.pos = UnityObjectToClipPos(v.vertex);
                 float idx = UNITY_ACCESS_INSTANCED_PROP(Props, _Index);
-                float colIdx = fmod(idx, 2.0);
-                float rowIdx = floor(fmod(idx, 4.0) * 0.5);
-                o.uv = v.uv * 0.5 + float2(colIdx * 0.5, rowIdx * 0.5);
+                float colIdx = floor(fmod(abs(idx), 5.0) + 0.1);
+                o.uv = float2((saturate(v.uv.x) + colIdx) * 0.2, saturate(v.uv.y));
                 return o;
             }
 

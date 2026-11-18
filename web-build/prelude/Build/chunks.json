@@ -4,12 +4,12 @@
   "compression": "gzip",
   "streamingAssetsUrl": "../assets",
   "runtime": {
-    "hash": "0b68216ddf079810",
-    "rawSize": 62205358,
-    "compressedSize": 15954037,
+    "hash": "9232812c777157a9",
+    "rawSize": 62205357,
+    "compressedSize": 15954030,
     "compression": "gzip",
     "parts": [
-      "../assets/runtime-0b68216ddf079810.pak.gz"
+      "../assets/runtime-9232812c777157a9.pak.gz"
     ],
     "entries": [
       {
@@ -21,16 +21,16 @@
       {
         "kind": "wasm",
         "name": "runtime.wasm",
-        "size": 61719399,
+        "size": 61719398,
         "mime": "application/wasm"
       }
     ]
   },
   "data": {
     "file": "prelude.data",
-    "size": 155414010,
-    "compressedSize": 125497281,
-    "hash": "3f6d5815a3ab19b631418170",
+    "size": 155368508,
+    "compressedSize": 125484218,
+    "hash": "d8d9a99b3e5e501c4f8c6f7d",
     "compression": "gzip",
     "parts": [
       "prelude.data.gz.part0",

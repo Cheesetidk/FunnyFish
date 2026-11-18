@@ -152,7 +152,7 @@ public class PrefsManager : MonoSingleton<PrefsManager>
 			"disabledComputeShaders",
 			!SystemInfoEx.supportsComputeShaders
 		},
-		{ "bloodEnabled", true },
+		{ "bloodEnabled", false },
 		{ "bloodStainChance", 0.5f },
 		{ "bloodStainMax", 100000f },
 		{ "maxGore", 3000f },
