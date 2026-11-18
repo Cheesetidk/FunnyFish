@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5919c5e70b9ed89e1d65a003a5db262, type: 3}
+  m_Name: Prefab Database
+  m_EditorClassIdentifier:
+  meleeEnemies:
+  - {fileID: 11400000, guid: 7aa78d9cb7878ac4595d5d3f69642f86, type: 2}
+  - {fileID: 11400000, guid: 51bdf90b6ea04914884d28d7557197f9, type: 2}
+  - {fileID: 11400000, guid: 056bcd1d49e94fb4ca28cd3b43c004eb, type: 2}
+  - {fileID: 11400000, guid: b253410c3e4adf543be6f4d4187fed5b, type: 2}
+  - {fileID: 11400000, guid: 0a874db992ef8ad4d8951dfc9591cb93, type: 2}
+  - {fileID: 11400000, guid: f4fce29806b58364ba11ad4b05105ad2, type: 2}
+  projectileEnemies:
+  - {fileID: 11400000, guid: 1d68224b6c0d4eb4c868ac177b54f286, type: 2}
+  - {fileID: 11400000, guid: 5dd00208a56b23e488880076c23f6cc2, type: 2}
+  - {fileID: 11400000, guid: aff71e63c099a474fb816b83328d5198, type: 2}
+  - {fileID: 11400000, guid: a9b818944ead6824d83eecb2152bbdb5, type: 2}
+  - {fileID: 11400000, guid: 0eaccc3e985a8fe498d059776809b923, type: 2}
+  uncommonEnemies:
+  - {fileID: 11400000, guid: 2caa8b486f6b9ab4a892e1af4f324c76, type: 2}
+  - {fileID: 11400000, guid: fdeae8bf110e88142bcd2a144393f195, type: 2}
+  - {fileID: 11400000, guid: 44814e8073bb0b142aae4ee168a9f2b5, type: 2}
+  - {fileID: 11400000, guid: 25eadf3d14df8c54b8eb643a105b940c, type: 2}
+  - {fileID: 11400000, guid: f3df0d4c4f89b0a4896ebcb85fbacb4c, type: 2}
+  - {fileID: 11400000, guid: 102e380d0245caf44ab0f5a61ba71fa9, type: 2}
+  - {fileID: 11400000, guid: 9f7e7d6780eeb3c4582f1a01a848193e, type: 2}
+  specialEnemies:
+  - {fileID: 11400000, guid: f371641c47766f3488ddd097fea950b7, type: 2}
+  - {fileID: 11400000, guid: 419870ccdbcb9724f86a8bd512ece7bc, type: 2}
+  - {fileID: 11400000, guid: 1f437f53bfd85b54897c58cbbe73fd53, type: 2}
+  - {fileID: 11400000, guid: 0ccf130c71f64414c9777f08b96fde91, type: 2}
+  - {fileID: 11400000, guid: 6e791b468582be140a76a8d2be3826f9, type: 2}
+  jumpPad: {fileID: 1709254077376921, guid: 54b13826b3f6c3b4ca21e2113e9b5f99, type: 2}
+  stairs: {fileID: 1709254077376921, guid: 1847a97c10de0534382ec0d9713fa593, type: 2}
+  hideousMass: {fileID: 1709254077376921, guid: 6bd34aa6a8b24aa4fa55fd5876996d42, type: 2}

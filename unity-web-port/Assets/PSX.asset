@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f725925777562c032de3ed8a6ee98a3, type: 3}
+  m_Name: PSX
+  m_EditorClassIdentifier:
+  title: PSX
+  titleDecorator: --
+  description: (Tone down for more visual clarity)
+  group: {fileID: 0}
+  items:
+  - {fileID: 11400000, guid: 97390e2270cdf70469a083afdb7c1476, type: 2}
+  - {fileID: 11400000, guid: 6e9c177ec0ca2c54a9f4742cae0482d3, type: 2}
+  - {fileID: 11400000, guid: fd07e41861f05454f870734dd4adadcf, type: 2}
+  - {fileID: 11400000, guid: 6a3dc91d8dbb16e4c8a582e076014367, type: 2}
+  - {fileID: 11400000, guid: a1c40067b88370c4782efc45c7ed1ae7, type: 2}
+  - {fileID: 11400000, guid: 4f1829d552e44c14484a982aa1863c3f, type: 2}
+  - {fileID: 11400000, guid: f38f57de97e253a4e81204b41197ff78, type: 2}
+  unusedItems: []

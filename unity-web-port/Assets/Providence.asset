@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e07e7aa04a3dcfacc826789b2d1e8174, type: 3}
+  m_Name: Providence
+  m_EditorClassIdentifier:
+  identifier: ultrakill.providence
+  spawnableObjectType: 1
+  unlockableType: 0
+  sandboxOnly: 0
+  objectName: Providence
+  type: Lesser Angel
+  description: "After Gabriel's final message, Heaven has once again been thrown into the brink of turmoil, and in order to avoid escalation into civil war, the fastest of the lesser angels, Providences, have been sent to find him and bring him back.\n\nDue to the urgency of the mission, they have been allowed to keep their sight when venturing into Hell, breaking the sacred oath that the angels had sworn to the Father after an unknown incident in the distant past.\n\nTheir bodies are constructed of pure light, which makes their precise shape impossible to perceive, and would blind a human being if seen directly."
+  strategy: "- The gifted eye of a Providence allows for energy beam concentration that even the mobility of the V-models cannot dodge through, and thus their beams must be avoided entirely.\n\n- Due to their agility, the Whiplash is unable to hit them unless they're attacking, meaning other methods of movement should be used to get closer to them.\n\n- Their open constitution is particularly susceptible to the internal explosions of the Rocket Launcher, and though they can be tricky to hit consistently, the Attractor Nailgun's magnets can home rockets in.\n\n- In particular, the SRS Cannon's cannonball can shatter them in a single hit when fired at full power."
+  gameObject: {fileID: 1709254077376921, guid: 8aca742be4bd0074d91e029094751ed0, type: 2}
+  preview: {fileID: 1709254077376921, guid: 651f21f11d36a0542852fc7a363c17b1, type: 2}
+  iconKey:
+  gridIcon: {fileID: 21300000, guid: 173978a91d3c8bd4ca208ae873c2758c, type: 3}
+  backgroundColor: {r: 1, g: 0.9098039, b: 0.44705883, a: 1}
+  enemyType: 38
+  fullEnemyComponent: 0
+  spawnableType: 0
+  armOffset: {x: 0, y: 0, z: 0}
+  armRotationOffset: {x: 0, y: 0, z: 0}
+  menuOffset: {x: 0, y: 1.5, z: 0}
+  menuScale: {x: 1.5, y: 1.5, z: 1.5}
+  spawnOffset: 10
+  isWater: 0
+  triggerOnly: 0
+  alwaysKinematic: 0
+  defaultSettings: []

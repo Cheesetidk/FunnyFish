@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e07e7aa04a3dcfacc826789b2d1e8174, type: 3}
+  m_Name: Power
+  m_EditorClassIdentifier:
+  identifier: ultrakill.power
+  spawnableObjectType: 1
+  unlockableType: 0
+  sandboxOnly: 0
+  objectName: Power
+  type: Greater Angel
+  description: "Much like the other archangels, Gabriel had a radiance that inspired many followers, the most numerous of which were the Powers, who acted as his disciples.\n\nAshamed of their incomplete bodies, they use a part of their energy to always carry a useless gold arm with them in order to look more like the fully formed archangels they aspire to be.\n\nWhile Heaven's tastes began to trend towards ornateness and decoration, Gabriel stuck with the simpler old style of armor as a sign of discipline. Though Powers initially followed suit, in his absence in having become the Judge of Hell, their standards gradually slipped and they adopted the vanity of their peers.\n\nAlthough some of their voices may seem distinctly feminine to humans, angels are neither male nor female, as they cannot reproduce, leading to no such biological division. Still, masculine language is used as a sign of respect towards greater angels as a sign of their closeness to the Father."
+  strategy: "- Powers trained under Gabriel, and as such have similar strengths and weaknesses, including the pride that leaves them open while taunting.\n\n- Lacking Gabriel's extensive first-hand experience in combat, Powers are far more vulnerable to parries, which will momentarily disable them entirely, though they will become more aggressive afterwards out of shame.\n\n- Likewise, due to their lack of practice, they have to vocalize in order to manifest weapons of light correctly, making it easier for an opponent to predict what they are about to do.\n\n- When fighting in a group against a single target, Powers have been trained to take turns in order to avoid friendly fire and more easily distinguish who gets the glory of victory, so it is best to not attack ones waiting for their turn to avoid additional retaliation."
+  gameObject: {fileID: 1709254077376921, guid: 82f40afb8eaddec40846fcb3e0b3fa2b, type: 2}
+  preview: {fileID: 1709254077376921, guid: c8c18cdbc4839754a9bf4382a36d2792, type: 2}
+  iconKey:
+  gridIcon: {fileID: 21300000, guid: 4fa961b4afe52a542b6bf30175ca313f, type: 3}
+  backgroundColor: {r: 1, g: 0.909101, b: 0.4481132, a: 1}
+  enemyType: 40
+  fullEnemyComponent: 0
+  spawnableType: 0
+  armOffset: {x: 0, y: 1, z: 0}
+  armRotationOffset: {x: 0, y: 0, z: 0}
+  menuOffset: {x: 0, y: 1.5, z: 0}
+  menuScale: {x: 1.25, y: 1.25, z: 1.25}
+  spawnOffset: 5
+  isWater: 0
+  triggerOnly: 0
+  alwaysKinematic: 0
+  defaultSettings: []

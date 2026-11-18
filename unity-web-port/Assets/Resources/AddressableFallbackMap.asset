@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50fa3fcfa94cf0743b7b8ee5a661e36d, type: 3}
+  m_Name: AddressableFallbackMap
+  m_EditorClassIdentifier: 
+  entries:
+  - key: 0210e267abe361544887f4ce07e3101c
+    asset: {fileID: 1709254077376921, guid: e0bbe85a64924814fb99610c97379a61, type: 3}
+  - key: 0392891f5ae08c64782c2c655371d288
+    asset: {fileID: 1709254077376921, guid: 9aceb697257b03a4b87852f05cee953f, type: 3}
+  - key: 07f79330fb14f444fa6fbfb10264b298
+    asset: {fileID: 1709254077376921, guid: 20bebca9f5e43004c915d916e28a85aa, type: 3}
+  - key: 083a62429f0650247adc2f490d57e7fb
+    asset: {fileID: 1709254077376921, guid: e03c21b9019493145a46e258c2c8e619, type: 3}
+  - key: 0ed62c6ca5e7e314da4cae545da961b4
+    asset: {fileID: 1709254077376921, guid: 2da305274073ed946b320a6b89be9ed3, type: 3}
+  - key: 10862a80f55310c4d9faf154fdf155b5
+    asset: {fileID: 1709254077376921, guid: e4de104625bcb1040b75ee5a5d81252c, type: 3}
+  - key: 11e4ec4fe77dd2448a633d1cb4c1b4cc
+    asset: {fileID: 1709254077376921, guid: 8d14c0a4f218b3e448492faf4caec579, type: 3}
+  - key: 1321cde8d4bfb2b4cabe565f3253b3ee
+    asset: {fileID: 1709254077376921, guid: c61f496ab617e094283d15d0eebd878d, type: 3}
+  - key: 1519ee722a8ae6c46a0bea25153b0882
+    asset: {fileID: 1709254077376921, guid: b1e6218a5f395fb43a95b404aebf0cf0, type: 3}
+  - key: 17b5fd9fbd434984aaeaa6ce8dc6fe0c
+    asset: {fileID: 1709254077376921, guid: 79e1734ab073e78498930d56b22b3fd9, type: 3}
+  - key: 1991dffc3f80e4e4daf46af44dfd6a67
+    asset: {fileID: 1709254077376921, guid: 47bb74e036396ae43804e4ff81a36642, type: 3}
+  - key: 1a6fbdc4175558b4ea67955ce1679e96
+    asset: {fileID: 1709254077376921, guid: 4ad7c295e2e1bca458ca825267fd30b5, type: 3}
+  - key: 26f937d7ecb610c41a0a8859f326eff7
+    asset: {fileID: 1709254077376921, guid: 90e70f6ac737e39408a95199fa38fb13, type: 3}
+  - key: 2c6b97bb97c8aca44a61c9d78df017e9
+    asset: {fileID: 1709254077376921, guid: 6060522e27af7354ca926c10b4c152d1, type: 3}
+  - key: 2f025382765b7eb47972eff80f6d758e
+    asset: {fileID: 1709254077376921, guid: 7b85fa086ac5d754e83de072783a8e74, type: 3}
+  - key: 32e1aa683886a8f4baeffb6165bf7079
+    asset: {fileID: 1709254077376921, guid: 1dae0e9e77a5ee34b9e6d1519a6cc7bc, type: 3}
+  - key: 33e1e48a86fac194fa2b24a8650cbf25
+    asset: {fileID: 1709254077376921, guid: bd3011fb1fa16984986d0dbd4f1f0a7f, type: 3}
+  - key: 41215063155e6e34a90e92141523d0d1
+    asset: {fileID: 1709254077376921, guid: f738035adff93184e9c3f908df957520, type: 3}
+  - key: 42ac0e50ebede964988ffe9405249fc3
+    asset: {fileID: 1709254077376921, guid: b5a6dc7af6c713444a71020d15f7c5d0, type: 3}
+  - key: 4382a6fe4be93174088abb7659a8fa14
+    asset: {fileID: 1709254077376921, guid: 72cdd384686d2d44e8086ee6f086eb97, type: 3}
+  - key: 4489c6db94a7f134fb040214db8016a8
+    asset: {fileID: 1709254077376921, guid: 4559879db0226184d8d4f8d716774ea8, type: 3}
+  - key: 449f936819440b64baf8d2b75e12a1f6
+    asset: {fileID: 1709254077376921, guid: e911a5d6523e4c94a9676b6fd04746be, type: 3}
+  - key: 44b154ea6d47bda448509840e18e776c
+    asset: {fileID: 1709254077376921, guid: 755db7cc4937420408bdd042b3d6a0c2, type: 3}
+  - key: 45005ff28745d3d4983b48d97f99ef9a
+    asset: {fileID: 1709254077376921, guid: b45ba43734c5ba646b7261103c7b8091, type: 3}
+  - key: 4789577efff165546a33665069f457c2
+    asset: {fileID: 1709254077376921, guid: bdb118bb9adff9b4ca30bbd3b5136b9a, type: 3}
+  - key: 4bd12f3202250bd4594f390c4fca7ee6
+    asset: {fileID: 1709254077376921, guid: ab17bfb3ea5a94b46b580600f009fccb, type: 3}
+  - key: 4d4ceeb89fa419140af522d75150bd69
+    asset: {fileID: 1709254077376921, guid: af383e846419d7f41a71b05ba9bb1824, type: 3}
+  - key: 5ac3ec20dd9c01540aefedfe6af6da3b
+    asset: {fileID: 1709254077376921, guid: c899af62dbe13554995c9e7b3a4a1a05, type: 3}
+  - key: 5bb46a750a3982846af521037bf97274
+    asset: {fileID: 1709254077376921, guid: 57c48a743091061488f70ee22ea2f427, type: 3}
+  - key: 5c0efb9780915db40b56e744e0f2f10f
+    asset: {fileID: 1709254077376921, guid: 85fa88538f128674f83331e7dba7d415, type: 3}
+  - key: 5eddc22454a70234d9c1ee31e2b73969
+    asset: {fileID: 1709254077376921, guid: fa67d7cd429d7ee40b2f950b2582db10, type: 3}
+  - key: 5fb28f348fb972e43aecb12e6ca294c6
+    asset: {fileID: 1709254077376921, guid: 297daed3fc82daa499b1c26bb9f2afdf, type: 3}
+  - key: 63698f83ffead854293e2ba6034e5397
+    asset: {fileID: 1709254077376921, guid: 6932395e77d27c14aabeda9c790f5a0b, type: 3}
+  - key: 657822b5ba1c7524681587aa2563c27c
+    asset: {fileID: 1709254077376921, guid: 322a920cbbc0d4c41a1504c5c5c59b40, type: 3}
+  - key: 6efec8eba30b5644081a06f2bc22dc83
+    asset: {fileID: 1709254077376921, guid: 32c5edc4e57bbde45bfd0609dc14680d, type: 3}
+  - key: 6fa80043faec31d4bb3abcf5b0b21b20
+    asset: {fileID: 1709254077376921, guid: f565c44396dfe0e41b65f00fd4315c65, type: 3}
+  - key: 77c19f635db2e174196f4a657d22ceaf
+    asset: {fileID: 1709254077376921, guid: 246b0eb6289f3e046833bda57910fda9, type: 3}
+  - key: 77db3dc7823a6bd4bbd61a92c3d85a65
+    asset: {fileID: 1709254077376921, guid: c58feccf380d2ba409abed2225078bcc, type: 3}
+  - key: 7ba4d8c727d8e2d42b5fa489bbfcc28a
+    asset: {fileID: 1709254077376921, guid: 7f953f053ce44b94bbbe0c8a36fcf92f, type: 3}
+  - key: 7bbb86d38b43d444b9c4910de487bbfc
+    asset: {fileID: 1709254077376921, guid: 3bbc15f235cbe7d47b9538ecbfc5ff66, type: 3}
+  - key: 7f009132f8f36254d942074a94c8403c
+    asset: {fileID: 1709254077376921, guid: f6432aec7cb1e364287793158ee40765, type: 3}
+  - key: 81c76d3997105604582576114d6c38b3
+    asset: {fileID: 1709254077376921, guid: 2c30b5fedb1618e4a84c3313a9e592b3, type: 3}
+  - key: 85e4e0eeb6b3c5e4ca9e77d6e8653ca3
+    asset: {fileID: 1709254077376921, guid: b01fff36958878c448b5dacc76e00cba, type: 3}
+  - key: 8772d0e7537f5364f83a09ddd004a0c0
+    asset: {fileID: 1709254077376921, guid: 1d0bcba1d92c3ca4586b7536be361e54, type: 3}
+  - key: 8a54052a1063ab647aae578db328fdc1
+    asset: {fileID: 1709254077376921, guid: ba6516324d757484db3916217b02a8f6, type: 3}
+  - key: 8dc91be10d4aa594aa2285d6a41b656e
+    asset: {fileID: 1709254077376921, guid: 1000ab695b14eea4bb9c233dd29f21e2, type: 3}
+  - key: 8f806845b515a3b4a983c394d3db6412
+    asset: {fileID: 1709254077376921, guid: 2ef9c6f75d4b00944b070638d6279e2d, type: 3}
+  - key: 98d06dddcac13d443a6a9384b905f02d
+    asset: {fileID: 1709254077376921, guid: ae48f73360fffc9429b17b994ff44cca, type: 3}
+  - key: 9974cdb2f03644845bc43e2c1e970456
+    asset: {fileID: 1709254077376921, guid: cc2bbdf18785a6544bfd6c86dc4480be, type: 3}
+  - key: Assets/Prefabs/Attacks and Projectiles/GasolineProjectile.prefab
+    asset: {fileID: 1709254077376921, guid: 61f491a3ff54b114bbed28df40cefe8e, type: 3}
+  - key: Bonus Ghost
+    asset: {fileID: 1709254077376921, guid: f2ae0493e2edc2a4fbd8bd44005f7a48, type: 3}
+  - key: a88c3a7a161b5614d8a8a72da1c60e17
+    asset: {fileID: 1709254077376921, guid: 40466a47d082c154aa62416943ff15d8, type: 3}
+  - key: a8f3ad862145bf541bbd4476a503c56f
+    asset: {fileID: 1709254077376921, guid: 04734f4063840a1419358bfc7cde3a04, type: 3}
+  - key: aa989df93859a6c408947fd30f7b2741
+    asset: {fileID: 1709254077376921, guid: 846fadaffe8176a47aa0748ebfcacb75, type: 3}
+  - key: acc912cb0bd2a9143833c39fee05e622
+    asset: {fileID: 1709254077376921, guid: 92b2377a82b14864685655e65cdd18db, type: 3}
+  - key: ad677a36673c58a4baea40376700c85c
+    asset: {fileID: 1709254077376921, guid: b6295a17546f6754791d20eebdd645ff, type: 3}
+  - key: aec1f06ceaf359b45956f7731aaa2258
+    asset: {fileID: 1709254077376921, guid: 9034bdd814beb2946b2929ef886c2ddf, type: 3}
+  - key: aece58665335dd949b51f9038374d99e
+    asset: {fileID: 1709254077376921, guid: a0afdec8fe3bd274cad0032dc7bee997, type: 3}
+  - key: b080dcce6113ce64d9d3579ffaa12ec1
+    asset: {fileID: 1709254077376921, guid: 786a9b0c78589db418169445d6bad148, type: 3}
+  - key: b40b2af1fa9955a45a484a1b61e006e3
+    asset: {fileID: 1709254077376921, guid: 2d28d562a0baa7849a684bfd55fd5a73, type: 3}
+  - key: b4a03908f77150a419c006448ce6d9ff
+    asset: {fileID: 1709254077376921, guid: cefac0378db934a4a9d9f05797c4f306, type: 3}
+  - key: bb782c557be6d83408cebf057f890f8d
+    asset: {fileID: 1709254077376921, guid: c6f5981b69da3464ebf7657059d6b14f, type: 3}
+  - key: bc36a4451fab4ec4688053374765cf31
+    asset: {fileID: 1709254077376921, guid: 6d9a115176809f14eb4479e16bb3a347, type: 3}
+  - key: c947eae65afc3014f8a9b2f96ac47b98
+    asset: {fileID: 1709254077376921, guid: ee1bfcb1d69b59f43a2b5c52008dd1d6, type: 3}
+  - key: d6436be430276094ab4552682a58459b
+    asset: {fileID: 1709254077376921, guid: 2ccc9560564655746b898f7687ba3a31, type: 3}
+  - key: dffa035218c179541ad38bedf715f5de
+    asset: {fileID: 1709254077376921, guid: 41f960be797bf0942a384c2c58732e1f, type: 3}
+  - key: e02496d28b31b6a468aa90af67a52e1a
+    asset: {fileID: 1709254077376921, guid: d1fdfe569c18d464b892020596e519ba, type: 3}
+  - key: e8475623d04e65547b623a43f5ae366d
+    asset: {fileID: 1709254077376921, guid: 0e8175779c50c6c418399c86f65c0650, type: 3}
+  - key: e8d46c81100f5c24ead319e225838aa0
+    asset: {fileID: 1709254077376921, guid: b0126f3b2cd999740bc2caf1d950e3fe, type: 3}
+  - key: ec159124631b90a4faff9e1bbe9fb9f0
+    asset: {fileID: 1709254077376921, guid: 921f6f30621c8bd43be6fbedd86bbaf6, type: 3}
+  - key: f26dc124496861a459f1a30f8873f7c1
+    asset: {fileID: 1709254077376921, guid: 52ab444d1fa9dd74dbdb07da2ca8e0fc, type: 3}
+  - key: f47b75ed18c67504e98d1221e4fa3222
+    asset: {fileID: 1709254077376921, guid: ea8f0ed857a72b04295d9122a4cd0a6e, type: 3}
+  - key: f53d12327d16b8c4cb8c0ddd759db126
+    asset: {fileID: 1709254077376921, guid: f9d68a60a3db7c24aa2a12340ba02669, type: 3}
+  - key: f5a4f5a5e4c41984894c77da6f5385cc
+    asset: {fileID: 1709254077376921, guid: 98f1266f8ae3b534cb8966621aa6b1e9, type: 3}

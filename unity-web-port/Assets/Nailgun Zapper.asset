@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: debc2c7bb11f231438dcbf4c1abd89a6, type: 3}
+  m_Name: Nailgun Zapper
+  m_EditorClassIdentifier:
+  weaponName: Nailgun Jumpstart
+  icon: {fileID: 21300000, guid: 41dabdadfc7aaf64fb7ba9d664b26eae, type: 3}
+  glowIcon: {fileID: 21300000, guid: b05f3d6f308e5084a9fdac13daf7dd0e, type: 3}
+  variationColor: 2

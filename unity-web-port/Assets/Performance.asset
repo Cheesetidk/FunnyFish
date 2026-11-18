@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f725925777562c032de3ed8a6ee98a3, type: 3}
+  m_Name: Performance
+  m_EditorClassIdentifier:
+  title: Performance
+  titleDecorator: --
+  description:
+  group: {fileID: 0}
+  items:
+  - {fileID: 11400000, guid: 75e6d6000370b3c49a2f0f804f65fbd0, type: 2}
+  - {fileID: 11400000, guid: 584dead1afc1eb646b20367dc2b63ae6, type: 2}
+  - {fileID: 11400000, guid: 10adb63d6c2f6da45be2812c19148baa, type: 2}
+  - {fileID: 11400000, guid: 74a92bd1498377a48a616d0a5cb084e3, type: 2}
+  - {fileID: 11400000, guid: ec46719e2a5aac847995f5083b439268, type: 2}
+  - {fileID: 11400000, guid: 52e0efe31cb147b42bb37cc2feb32c28, type: 2}
+  unusedItems: []
