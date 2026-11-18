@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ULTRAKILL // Chapter Select</title>
+  <style>
+    @font-face {
+      font-family: "VCR OSD Mono";
+      src: url("./assets/VCR_OSD_MONO.ttf") format("truetype");
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --uk-bg: #000000;
+      --uk-panel: #070405;
+      --uk-surface: #0d0d0d;
+      --uk-hover: #1a1a1a;
+      --uk-ink: #ffffff;
+      --uk-muted: #a6a6a6;
+      --uk-locked-border: #3d3d3d;
+      --uk-locked-ink: #737373;
+      --uk-gold: #ffaf00;
+      --uk-gold-fill: rgba(255, 175, 0, 0.72);
+      --uk-gold-hover: rgba(255, 175, 0, 0.86);
+      --uk-assist: #4d99e6;
+      --uk-danger: #ff3b3b;
+      --uk-ok: #4cff00;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--uk-bg);
+      color: var(--uk-ink);
+      font-family: "VCR OSD Mono", "Consolas", "Lucida Console", monospace;
+      line-height: 1.35;
+      font-smooth: never;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeSpeed;
+      image-rendering: pixelated;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        var(--uk-bg);
+    }
+
+    .terminal-frame {
+      width: 500px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transform-origin: center center;
+      transform: scale(var(--ui-scale, 1));
+    }
+
+    .terminal-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .terminal-title {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--uk-ink);
+      line-height: 1.1;
+    }
+
+    .diff-trigger {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--uk-ink);
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: border-color 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .diff-trigger:hover {
+      background: var(--uk-hover);
+      border-color: var(--uk-ink);
+    }
+
+    .diff-trigger:focus-visible,
+    .uk-row:focus-visible,
+    .uk-btn:focus-visible,
+    .slot-btn:focus-visible,
+    .toggle-btn:focus-visible,
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--uk-ink);
+      outline-offset: 2px;
+    }
+
+    .sub-subtitle {
+      margin: 0;
+      font-size: 0.84rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--uk-muted);
+    }
+
+    .view[hidden] {
+      display: none;
+    }
+
+    .chapter-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stack-gap {
+      height: 18px;
+    }
+
+    .uk-row {
+      width: 100%;
+      min-height: 44px;
+      padding: 6px 8px 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #000000;
+      border: 2px solid var(--uk-ink);
+      color: var(--uk-ink);
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1), border-color 120ms cubic-bezier(0.16, 1, 0.3, 1), color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .uk-row:hover:not(.is-locked):not([aria-disabled="true"]) {
+      background: var(--uk-hover);
+    }
+
+    .uk-row.is-gold {
+      background: var(--uk-gold-fill);
+      border-color: var(--uk-gold);
+      color: var(--uk-ink);
+    }
+
+    .uk-row.is-gold:hover {
+      background: var(--uk-gold-hover);
+    }
+
+    .uk-row.is-locked {
+      background: rgba(0, 0, 0, 0.55);
+      border-color: var(--uk-locked-border);
+      color: var(--uk-locked-ink);
+      cursor: not-allowed;
+    }
+
+    .uk-row.is-unbuilt {
+      border-color: var(--uk-locked-border);
+      color: var(--uk-muted);
+    }
+
+    .uk-row-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .uk-row-sub {
+      font-size: 0.74rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--uk-muted);
+    }
+
+    .uk-row.is-gold .uk-row-sub {
+      color: #fff6de;
+    }
+
+    .uk-row-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .rank-box {
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--uk-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1;
+      background: transparent;
+      color: var(--uk-ink);
+      flex-shrink: 0;
+    }
+
+    .rank-box.is-gold {
+      background: var(--uk-gold);
+      border-color: var(--uk-gold);
+      color: var(--uk-ink);
+    }
+
+    .rank-box.is-assist {
+      background: var(--uk-assist);
+      border-color: var(--uk-assist);
+      color: #000000;
+    }
+
+    .rank-box.is-wave {
+      width: auto;
+      min-width: 28px;
+      padding: 0 6px;
+      font-size: 0.78rem;
+    }
+
+    .utility-dock {
+      border-top: 1px solid #2e2e2e;
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dock-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slot-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .dock-label {
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--uk-muted);
+      margin-right: 4px;
+    }
+
+    .slot-btn {
+      appearance: none;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border: 1px solid #595959;
+      background: #000000;
+      color: var(--uk-muted);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 120ms cubic-bezier(0.16, 1, 0.3, 1), color 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slot-btn:hover {
+      border-color: var(--uk-ink);
+      color: var(--uk-ink);
+    }
+
+    .slot-btn[aria-pressed="true"] {
+      border-color: var(--uk-ink);
+      background: var(--uk-ink);
+      color: #000000;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .uk-btn {
+      appearance: none;
+      border: 1px solid #8a8a8a;
+      background: #000000;
+      color: var(--uk-ink);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms cubic-bezier(0.16, 1, 0.3, 1), color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .uk-btn:hover:not(:disabled) {
+      border-color: var(--uk-ink);
+      background: var(--uk-hover);
+    }
+
+    .uk-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .uk-btn.is-danger {
+      border-color: #8f2a2a;
+      color: #ff9c9c;
+    }
+
+    .uk-btn.is-danger:hover {
+      border-color: var(--uk-danger);
+      background: #2b0909;
+      color: #ffffff;
+    }
+
+    .uk-btn.is-active {
+      background: var(--uk-ink);
+      border-color: var(--uk-ink);
+      color: #000000;
+    }
+
+    .uk-icon-btn {
+      width: 34px;
+      height: 31px;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+
+    .uk-icon-btn svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .credit-line {
+      text-align: center;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      color: var(--uk-muted);
+      margin-top: 2px;
+    }
+
+    .status-line {
+      min-height: 20px;
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
+      color: var(--uk-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-line[hidden] {
+      display: none;
+    }
+
+    .status-line.is-warn {
+      color: var(--uk-gold);
+    }
+
+    .inline-link {
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--uk-ink);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .subview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid var(--uk-ink);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .subview-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .layer-block {
+      border: 1px solid #3d3d3d;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: rgba(8, 8, 8, 0.85);
+    }
+
+    .layer-block.is-gold {
+      border-color: var(--uk-gold);
+      background: rgba(255, 175, 0, 0.14);
+    }
+
+    .layer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .level-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .level-row {
+      min-height: 40px;
+      padding: 6px 8px 6px 10px;
+      font-size: 0.84rem;
+      border-width: 1px;
+    }
+
+    .level-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .secrets-pips {
+      display: inline-flex;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .pip {
+      width: 7px;
+      height: 7px;
+      border: 1px solid #8a8a8a;
+      display: inline-block;
+    }
+
+    .pip.is-found {
+      background: var(--uk-ink);
+      border-color: var(--uk-ink);
+    }
+
+    .challenge-tag {
+      font-size: 0.68rem;
+      padding: 1px 4px;
+      border: 1px solid #595959;
+      color: var(--uk-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .challenge-tag.is-done {
+      border-color: var(--uk-ink);
+      background: var(--uk-ink);
+      color: #000000;
+      font-weight: 700;
+    }
+
+    .panel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      border: 1px solid #404040;
+      background: var(--uk-surface);
+    }
+
+    .control-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .control-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .control-hint {
+      font-size: 0.72rem;
+      color: var(--uk-muted);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      width: 110px;
+      accent-color: var(--uk-ink);
+      cursor: pointer;
+    }
+
+    .range-val {
+      min-width: 42px;
+      text-align: right;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      min-width: 72px;
+      padding: 5px 10px;
+      border: 1px solid #8a8a8a;
+      background: #000000;
+      color: var(--uk-muted);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn[aria-checked="true"] {
+      border-color: var(--uk-ink);
+      background: var(--uk-ink);
+      color: #000000;
+    }
+
+    .keymap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      padding: 10px 12px;
+      border: 1px solid #404040;
+      background: var(--uk-surface);
+      font-size: 0.75rem;
+    }
+
+    .keymap-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .keymap-item kbd {
+      border: 1px solid #737373;
+      padding: 0 4px;
+      font: inherit;
+      font-size: 0.72rem;
+      color: var(--uk-ink);
+    }
+
+    #import-file {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .uk-row, .uk-btn, .diff-trigger, .slot-btn, .toggle-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="terminal-frame">
+    <!-- VIEW: CHAPTER SELECT -->
+    <section class="view" id="view-chapters" aria-labelledby="heading-chapters">
+      <header class="terminal-header">
+        <h1 class="terminal-title" id="heading-chapters">--CHAPTER--</h1>
+        <button type="button" class="diff-trigger" id="btn-difficulty" title="Change Difficulty">
+          -- STANDARD --
+        </button>
+      </header>
+
+      <div class="chapter-stack" id="chapter-list" role="list" style="margin-top: 16px;"></div>
+
+      <div class="utility-dock" aria-label="Save Data and Terminal Menus">
+        <div class="controls-row">
+          <div class="action-group">
+            <button type="button" class="uk-btn" id="btn-export">EXPORT</button>
+            <button type="button" class="uk-btn" id="btn-import">IMPORT</button>
+            <button type="button" class="uk-btn is-danger" id="btn-wipe">WIPE SLOT</button>
+            <input type="file" id="import-file" accept=".json">
+          </div>
+          <div class="action-group">
+            <button type="button" class="uk-btn uk-icon-btn" id="btn-open-tweaks" title="Tweaks" aria-label="Tweaks">
+              <svg viewBox="0 0 59.214 59.214" fill="currentColor" aria-hidden="true">
+                <path d="M28.693,25.135l-4.187-3.881c-1.003,2.072-2.365,3.81-4.543,4.672l3.361,3.626c0.445-0.214,0.938-0.341,1.46-0.36L28.693,25.135z"/>
+                <path d="M19.131,24.136c0.004-0.023,0.003-0.045,0.008-0.069c0.098-0.464,0.36-0.954,0.776-1.371l1.428-1.428c0.426-0.426,0.929-0.687,1.403-0.78c0.007-0.001,0.014-0.001,0.021-0.002l3.3-12.259L13.865,1.374L8.299,6.662l8.717,5.491l-1.46,4.777l-4.777,1.46L5.288,9.673L0,15.239l6.853,12.202L19.131,24.136z"/>
+                <path d="M27.914,31.69l-0.277-0.275c-0.798-0.798-1.759-1.237-2.707-1.237c-0.715,0-1.373,0.263-1.85,0.74L1.817,49.845c-0.541,0.542-0.892,1.422-0.919,2.335c-0.03,1.008,0.33,1.939,1.015,2.624l2.609,2.609c0.707,0.707,1.731,1.112,2.812,1.112c0.95,0,1.833-0.315,2.361-0.844l18.89-21.219C29.705,35.342,29.388,33.167,27.914,31.69z"/>
+                <path d="M55.336,49.835L34.083,30.131l-3.857,4.004c0.11,0.863-0.024,1.702-0.433,2.393l18.689,20.16c0.104,0.104,0.257,0.148,0.445,0.148c0.91,0,2.634-1.057,3.353-1.775l1.429-1.428C54.575,52.766,55.934,50.434,55.336,49.835z M49.207,53.448c-1.341,0-2.428-1.086-2.428-2.427s1.087-2.427,2.428-2.427c1.34,0,2.426,1.086,2.426,2.427S50.546,53.448,49.207,53.448z"/>
+                <path d="M58.705,18.012c-0.68-0.68-1.781-0.68-2.461,0l-0.684,0.684c-0.566-0.782-1.505-2.111-1.391-2.551c0.502-1.924-3.426-6.484-3.426-6.484c-9.76-9.76-16.283-9.54-19.384-8.472c-1.245,0.429-1.019,0.699,0.278,0.928c9.406,1.642,10.58,7.194,8.984,9.338c-0.615,0.827-0.795,1.45-0.686,2.01c0.064,0.33,0.229,0.639,0.468,0.954L26.028,29.341c0.831,0.224,1.629,0.679,2.315,1.366l0.277,0.276c0.606,0.607,1.031,1.306,1.304,2.023l14.214-14.751c0.271,0.22,0.552,0.415,0.842,0.567c0.774,0.41,1.616,0.53,2.548,0.064c1.054-0.527,4.167,2.019,5.112,2.699c0.007,0.005,0.013,0.007,0.02,0.012l-0.518,0.517c-0.68,0.68-0.68,1.781,0,2.461s1.781,0.68,2.461,0l4.102-4.102C59.384,19.793,59.384,18.692,58.705,18.012z"/>
+              </svg>
+            </button>
+            <button type="button" class="uk-btn uk-icon-btn" id="btn-open-settings" title="Settings" aria-label="Settings">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.49.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="slot-row">
+          <div class="slot-group" role="group" aria-label="Save Slot">
+            <span class="dock-label">SLOT</span>
+            <button type="button" class="slot-btn" data-slot="0" aria-pressed="true">1</button>
+            <button type="button" class="slot-btn" data-slot="1" aria-pressed="false">2</button>
+            <button type="button" class="slot-btn" data-slot="2" aria-pressed="false">3</button>
+            <button type="button" class="slot-btn" data-slot="3" aria-pressed="false">4</button>
+            <button type="button" class="slot-btn" data-slot="4" aria-pressed="false">5</button>
+          </div>
+        </div>
+        <div class="status-line" id="status-line" role="status" aria-live="polite" hidden>
+          <span id="status-text"></span>
+        </div>
+        <div class="credit-line">port by kamran</div>
+      </div>
+    </section>
+
+    <!-- VIEW: LAYER / LEVEL DRILLDOWN -->
+    <section class="view" id="view-levels" hidden aria-labelledby="heading-levels">
+      <div class="subview-head">
+        <h2 class="subview-title" id="heading-levels">-- PRELUDE --</h2>
+        <button type="button" class="uk-btn" data-back="chapters">BACK</button>
+      </div>
+      <div id="levels-container"></div>
+      <div class="dock-row" style="margin-top: 10px;">
+        <a class="uk-btn" id="btn-chapter-menu" href="./prelude/?scene=Main%20Menu">MAIN MENU</a>
+        <button type="button" class="uk-btn" data-back="chapters">RETURN</button>
+      </div>
+    </section>
+
+    <!-- VIEW: DIFFICULTY SELECT -->
+    <section class="view" id="view-difficulty" hidden aria-labelledby="heading-diff">
+      <div class="subview-head">
+        <h2 class="subview-title" id="heading-diff">-- DIFFICULTY --</h2>
+        <button type="button" class="uk-btn" data-back="chapters">BACK</button>
+      </div>
+      <div class="panel-list" id="difficulty-list"></div>
+    </section>
+
+    <!-- VIEW: IN-GAME PREFS / TWEAKS -->
+    <section class="view" id="view-tweaks" hidden aria-labelledby="heading-tweaks">
+      <div class="subview-head">
+        <h2 class="subview-title" id="heading-tweaks">-- TWEAKS --</h2>
+        <button type="button" class="uk-btn" data-back="chapters">BACK</button>
+      </div>
+      <div class="panel-list" id="tweaks-list"></div>
+      <div class="dock-row" style="margin-top: 12px;">
+        <button type="button" class="uk-btn is-danger" id="btn-reset-prefs">RESET</button>
+        <button type="button" class="uk-btn" data-back="chapters">DONE</button>
+      </div>
+    </section>
+
+    <!-- VIEW: WEB PORT SETTINGS -->
+    <section class="view" id="view-settings" hidden aria-labelledby="heading-settings">
+      <div class="subview-head">
+        <h2 class="subview-title" id="heading-settings">-- SETTINGS --</h2>
+        <button type="button" class="uk-btn" data-back="chapters">BACK</button>
+      </div>
+      <div class="panel-list" id="settings-list"></div>
+      <div class="dock-row" style="margin-top: 12px;">
+        <div class="action-group">
+          <button type="button" class="uk-btn is-danger" id="btn-clear-wasm-cache">CLEAR CACHE</button>
+          <button type="button" class="uk-btn is-danger" id="btn-wipe-all-idbfs">WIPE ALL DATA</button>
+        </div>
+        <button type="button" class="uk-btn" data-back="chapters">DONE</button>
+      </div>
+      <div class="status-line" style="margin-top: 8px;">
+        <span id="storage-info"></span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var SHARED_PREFIX = "/idbfs/ultrakill-web-shared";
+      var PREFS_KEY = SHARED_PREFIX + "/Preferences/Prefs.json";
+      var SAVES_DIR = SHARED_PREFIX + "/Saves";
+      var PREFS_DIR = SHARED_PREFIX + "/Preferences";
+      var WEB_SETTINGS_KEY = "ultrakill.web.settings.v1";
+
+      var DIFFICULTIES = [
+        { id: 0, name: "HARMLESS", desc: "Lower enemy speed, generous forgiveness." },
+        { id: 1, name: "LENIENT", desc: "Softer enemy aggression for learning mechanics." },
+        { id: 2, name: "STANDARD", desc: "Default intended ULTRAKILL pace and damage." },
+        { id: 3, name: "VIOLENT", desc: "Faster projectiles, aggressive enemy patterns." },
+        { id: 4, name: "BRUTAL", desc: "Maximum speed, heightened threats, extra behavior." }
+      ];
+
+      var DEFAULT_PREFS = {
+        difficulty: 2,
+        selectedSaveSlot: 0,
+        allVolume: 1,
+        musicVolume: 0.6,
+        sfxVolume: 1,
+        mouseSensitivity: 50,
+        fieldOfView: 105,
+        cameraTilt: true,
+        subtitlesEnabled: false,
+        majorAssist: false
+      };
+
+      var DEFAULT_WEB_SETTINGS = {
+        autoFullscreen: true,
+        lockPointerOnInput: true,
+        ctrlWSafeCapture: true,
+        beforeunloadGuard: true,
+        unlockAll: false,
+        directLaunchMode: "level"
+      };
+
+      // Matches GameProgressSaver / GetMissionName / LayerSelect / ChapterSelectButton
+      var CHAPTER_DEFS = [
+        {
+          id: "prelude",
+          type: "campaign",
+          title: "PRELUDE",
+          lockedTitle: "PRELUDE",
+          unlockLevel: 1,
+          layers: [
+            {
+              name: "CALIBRATION",
+              isCampaignLayer: false,
+              levels: [
+                { code: "INTRO", label: "BOOT INTRO", scene: "Intro", levelNum: 0, secrets: 0, challenge: false },
+                { code: "TUT", label: "TUTORIAL", scene: "Tutorial", levelNum: 0, secrets: 0, challenge: false }
+              ]
+            },
+            {
+              name: "OVERTURE // THE MOUTH OF HELL",
+              isCampaignLayer: true,
+              levels: [
+                { code: "0-1", label: "INTO THE FIRE", scene: "Level 0-1", levelNum: 1, secrets: 5, challenge: true },
+                { code: "0-2", label: "THE MEATGRINDER", scene: "Level 0-2", levelNum: 2, secrets: 5, challenge: true },
+                { code: "0-3", label: "DOUBLE DOWN", scene: "Level 0-3", levelNum: 3, secrets: 5, challenge: true },
+                { code: "0-4", label: "A ONE-MACHINE ARMY", scene: "Level 0-4", levelNum: 4, secrets: 5, challenge: true },
+                { code: "0-5", label: "CERBERUS", scene: "Level 0-5", levelNum: 5, secrets: 0, challenge: true }
+              ]
+            }
+          ]
+        },
+        {
+          id: "act1",
+          type: "campaign",
+          title: "ACT I: INFINITE HYPERDEATH",
+          lockedTitle: "ACT I: INFINITE HYPERDEATH",
+          unlockLevel: 6,
+          layers: [
+            {
+              name: "LAYER 1 // LIMBO",
+              isCampaignLayer: true,
+              levels: [
+                { code: "1-1", label: "HEART OF THE SUNRISE", scene: "Level 1-1", levelNum: 6, secrets: 5, challenge: true },
+                { code: "1-2", label: "THE BURNING WORLD", scene: "Level 1-2", levelNum: 7, secrets: 5, challenge: true },
+                { code: "1-3", label: "HALLS OF SACRED REMAINS", scene: "Level 1-3", levelNum: 8, secrets: 5, challenge: true },
+                { code: "1-4", label: "CLAIR DE LUNE", scene: "Level 1-4", levelNum: 9, secrets: 0, challenge: true }
+              ]
+            },
+            {
+              name: "LAYER 2 // LUST",
+              isCampaignLayer: true,
+              levels: [
+                { code: "2-1", label: "BRIDGEBURNER", scene: "Level 2-1", levelNum: 10, secrets: 5, challenge: true },
+                { code: "2-2", label: "DEATH AT 20,000 VOLTS", scene: "Level 2-2", levelNum: 11, secrets: 5, challenge: true },
+                { code: "2-3", label: "SHEER HEART ATTACK", scene: "Level 2-3", levelNum: 12, secrets: 5, challenge: true },
+                { code: "2-4", label: "COURT OF THE CORPSE KING", scene: "Level 2-4", levelNum: 13, secrets: 0, challenge: true }
+              ]
+            },
+            {
+              name: "LAYER 3 // GLUTTONY",
+              isCampaignLayer: true,
+              levels: [
+                { code: "3-1", label: "BELLY OF THE BEAST", scene: "Level 3-1", levelNum: 14, secrets: 5, challenge: true },
+                { code: "3-2", label: "IN THE FLESH", scene: "Level 3-2", levelNum: 15, secrets: 0, challenge: true }
+              ]
+            }
+          ]
+        },
+        {
+          id: "act2",
+          type: "campaign",
+          title: "ACT II: IMPERFECT HATRED",
+          lockedTitle: "ACT II: IMPERFECT HATRED",
+          unlockLevel: 16,
+          layers: [
+            {
+              name: "INTERMISSION I",
+              isCampaignLayer: false,
+              levels: [
+                { code: "INT-1", label: "INTERMISSION I", scene: "Intermission1", levelNum: 0, secrets: 0, challenge: false }
+              ]
+            },
+            {
+              name: "LAYER 4 // GREED",
+              isCampaignLayer: true,
+              levels: [
+                { code: "4-1", label: "SLAVES TO POWER", scene: "Level 4-1", levelNum: 16, secrets: 5, challenge: true },
+                { code: "4-2", label: "GOD DAMN THE SUN", scene: "Level 4-2", levelNum: 17, secrets: 5, challenge: true },
+                { code: "4-3", label: "A SHOT IN THE DARK", scene: "Level 4-3", levelNum: 18, secrets: 5, challenge: true },
+                { code: "4-4", label: "CLAIR DE SOLEIL", scene: "Level 4-4", levelNum: 19, secrets: 0, challenge: true }
+              ]
+            },
+            {
+              name: "LAYER 5 // WRATH",
+              isCampaignLayer: true,
+              levels: [
+                { code: "5-1", label: "IN THE WAKE OF POSEIDON", scene: "Level 5-1", levelNum: 20, secrets: 5, challenge: true },
+                { code: "5-2", label: "WAVES OF THE STARLESS SEA", scene: "Level 5-2", levelNum: 21, secrets: 5, challenge: true },
+                { code: "5-3", label: "SHIP OF FOOLS", scene: "Level 5-3", levelNum: 22, secrets: 5, challenge: true },
+                { code: "5-4", label: "LEVIATHAN", scene: "Level 5-4", levelNum: 23, secrets: 0, challenge: true }
+              ]
+            },
+            {
+              name: "LAYER 6 // HERESY",
+              isCampaignLayer: true,
+              levels: [
+                { code: "6-1", label: "CRY FOR THE WEEPER", scene: "Level 6-1", levelNum: 24, secrets: 5, challenge: true },
+                { code: "6-2", label: "AESTHETICS OF HATE", scene: "Level 6-2", levelNum: 25, secrets: 0, challenge: true }
+              ]
+            }
+          ]
+        },
+        {
+          id: "act3",
+          type: "campaign",
+          title: "ACT III: GODFIST SUICIDE",
+          lockedTitle: "ACT III: ???",
+          unlockLevel: 26,
+          layers: [
+            {
+              name: "INTERMISSION II",
+              isCampaignLayer: false,
+              levels: [
+                { code: "INT-2", label: "INTERMISSION II", scene: "Intermission2", levelNum: 0, secrets: 0, challenge: false }
+              ]
+            },
+            {
+              name: "LAYER 7 // VIOLENCE",
+              isCampaignLayer: true,
+              levels: [
+                { code: "7-1", label: "GARDEN OF FORKING PATHS", scene: "Level 7-1", levelNum: 26, secrets: 5, challenge: true },
+                { code: "7-2", label: "LIGHT UP THE NIGHT", scene: "Level 7-2", levelNum: 27, secrets: 5, challenge: true },
+                { code: "7-3", label: "NO SOUND, NO MEMORY", scene: "Level 7-3", levelNum: 28, secrets: 5, challenge: true },
+                { code: "7-4", label: "...LIKE ANTENNAS TO HEAVEN", scene: "Level 7-4", levelNum: 29, secrets: 0, challenge: true }
+              ]
+            },
+            {
+              name: "LAYER 8 // FRAUD",
+              isCampaignLayer: true,
+              levels: [
+                { code: "8-1", label: "HURTBREAK WONDERLAND", scene: "Level 8-1", levelNum: 30, secrets: 5, challenge: true },
+                { code: "8-2", label: "THROUGH THE MIRROR", scene: "Level 8-2", levelNum: 31, secrets: 5, challenge: true },
+                { code: "8-3", label: "DISINTEGRATION LOOP", scene: "Level 8-3", levelNum: 32, secrets: 5, challenge: true },
+                { code: "8-4", label: "FINAL FLIGHT", scene: "Level 8-4", levelNum: 33, secrets: 0, challenge: true }
+              ]
+            }
+          ]
+        },
+        {
+          id: "secrets",
+          type: "sanctums",
+          title: "PRIME // ENCORE // SECRETS",
+          lockedTitle: "PRIME // ENCORE // SECRETS",
+          unlockLevel: 1,
+          layers: [
+            {
+              name: "PRIME SANCTUMS",
+              isCampaignLayer: true,
+              levels: [
+                { code: "P-1", label: "SOUL SURVIVOR", scene: "Level P-1", levelNum: 666, primeIndex: 1, secrets: 0, challenge: false },
+                { code: "P-2", label: "WAIT OF THE WORLD", scene: "Level P-2", levelNum: 667, primeIndex: 2, secrets: 0, challenge: false }
+              ]
+            },
+            {
+              name: "ENCORE",
+              isCampaignLayer: true,
+              levels: [
+                { code: "0-E", label: "THIS HEAT, AN EVIL HEAT", scene: "Level 0-E", levelNum: 100, encoreIndex: 1, secrets: 0, challenge: false },
+                { code: "1-E", label: "...THEN FELL THE ASHES", scene: "Level 1-E", levelNum: 101, encoreIndex: 2, secrets: 0, challenge: false }
+              ]
+            },
+            {
+              name: "SECRET MISSIONS & MUSEUM",
+              isCampaignLayer: false,
+              levels: [
+                { code: "0-S", label: "SOMETHING WICKED", scene: "Level 0-S", secretIndex: 0, levelNum: 0, secrets: 0, challenge: false },
+                { code: "1-S", label: "THE WITLESS", scene: "Level 1-S", secretIndex: 1, levelNum: 0, secrets: 0, challenge: false },
+                { code: "2-S", label: "ALL-IMPERFECT LOVE SONG", scene: "Level 2-S", secretIndex: 2, levelNum: 0, secrets: 0, challenge: false },
+                { code: "4-S", label: "CLASH OF THE BRANDICOOT", scene: "Level 4-S", secretIndex: 4, levelNum: 0, secrets: 0, challenge: false },
+                { code: "5-S", label: "I ONLY SAY MORNING", scene: "Level 5-S", secretIndex: 5, levelNum: 0, secrets: 0, challenge: false },
+                { code: "7-S", label: "HELL BATH NO FURY", scene: "Level 7-S", secretIndex: 7, levelNum: 0, secrets: 0, challenge: false },
+                { code: "MUSEUM", label: "DEV MUSEUM", scene: "CreditsMuseum2", levelNum: 0, secrets: 0, challenge: false }
+              ]
+            }
+          ]
+        }
+      ];
+
+      var state = {
+        view: "chapters",
+        activeChapterId: "prelude",
+        availability: {},
+        prefs: Object.assign({}, DEFAULT_PREFS),
+        webSettings: loadWebSettings(),
+        slotStats: {
+          maxProgress: 1,
+          primeLevels: [0, 0, 0],
+          encores: 0,
+          ranks: {},
+          cyber: null,
+          general: null,
+          slotHasFiles: [false, false, false, false, false]
+        },
+        pendingConfirm: null
+      };
+
+      function loadWebSettings() {
+        var merged = Object.assign({}, DEFAULT_WEB_SETTINGS);
+        try {
+          var raw = localStorage.getItem(WEB_SETTINGS_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              Object.keys(DEFAULT_WEB_SETTINGS).forEach(function (k) {
+                if (typeof parsed[k] === typeof DEFAULT_WEB_SETTINGS[k]) {
+                  merged[k] = parsed[k];
+                }
+              });
+            }
+          }
+        } catch (_) {}
+        return merged;
+      }
+
+      function saveWebSettings() {
+        try {
+          localStorage.setItem(WEB_SETTINGS_KEY, JSON.stringify(state.webSettings));
+        } catch (_) {}
+      }
+
+      function setStatus(text, isWarn, actionLabel, actionFn) {
+        var line = document.getElementById("status-line");
+        var span = document.getElementById("status-text");
+        var msg = text || "";
+        line.className = "status-line" + (isWarn ? " is-warn" : "");
+        line.hidden = !msg;
+        span.textContent = msg;
+        var existingBtn = line.querySelector(".inline-link");
+        if (existingBtn) {
+          existingBtn.remove();
+        }
+        if (msg && actionLabel && typeof actionFn === "function") {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "inline-link";
+          b.textContent = actionLabel;
+          b.addEventListener("click", actionFn);
+          line.appendChild(b);
+        }
+        fitToViewport();
+      }
+
+      // .NET BinaryFormatter (NRBF) parser for Unity .bepis save files
+      function parseNRBF(bytes) {
+        if (!bytes || bytes.length < 18) return null;
+        try {
+          var pos = 0;
+          var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+          var objects = new Map();
+          var classes = new Map();
+          var rootId = null;
+
+          var u8 = function () { return bytes[pos++]; };
+          var i32 = function () { var v = view.getInt32(pos, true); pos += 4; return v; };
+          var f32 = function () { var v = view.getFloat32(pos, true); pos += 4; return v; };
+          var i64 = function () {
+            var lo = view.getUint32(pos, true);
+            var hi = view.getInt32(pos + 4, true);
+            pos += 8;
+            return hi * 4294967296 + lo;
+          };
+          var str = function () {
+            var len = 0;
+            var shift = 0;
+            while (pos < bytes.length) {
+              var b = u8();
+              len |= (b & 0x7f) << shift;
+              if ((b & 0x80) === 0) break;
+              shift += 7;
+            }
+            var s = new TextDecoder().decode(bytes.subarray(pos, pos + len));
+            pos += len;
+            return s;
+          };
+
+          function readPrim(pt) {
+            switch (pt) {
+              case 1: return u8() !== 0;
+              case 2: return u8();
+              case 3: return String.fromCharCode(u8());
+              case 6: { var d = view.getFloat64(pos, true); pos += 8; return d; }
+              case 7: { var s = view.getInt16(pos, true); pos += 2; return s; }
+              case 8: return i32();
+              case 9: return i64();
+              case 10: { var i8 = view.getInt8(pos); pos += 1; return i8; }
+              case 11: return f32();
+              case 14: { var u16 = view.getUint16(pos, true); pos += 2; return u16; }
+              case 15: { var u32 = view.getUint32(pos, true); pos += 4; return u32; }
+              case 16: return i64();
+              default: throw new Error("Unsupported NRBF primitive " + pt);
+            }
+          }
+
+          function readAdditionalTypeInfo(binType) {
+            if (binType === 0) return { kind: "prim", pt: u8() };
+            if (binType === 1 || binType === 2 || binType === 5 || binType === 6) return { kind: "obj" };
+            if (binType === 3) return { kind: "sys", name: str() };
+            if (binType === 4) return { kind: "cls", name: str(), asm: i32() };
+            if (binType === 7) return { kind: "primArr", pt: u8() };
+            throw new Error("Unsupported NRBF binType " + binType);
+          }
+
+          function readClassData(oid, cls) {
+            var obj = {};
+            objects.set(oid, obj);
+            for (var i = 0; i < cls.members.length; i++) {
+              var info = cls.types[i];
+              obj[cls.members[i]] = info.kind === "prim" ? readPrim(info.pt) : readRecord();
+            }
+            return obj;
+          }
+
+          function readRecord() {
+            if (pos >= bytes.length) return null;
+            var rt = u8();
+            switch (rt) {
+              case 0:
+                rootId = i32(); i32(); i32(); i32();
+                return { __header: true };
+              case 1: {
+                var oid1 = i32(), metaId = i32();
+                return readClassData(oid1, classes.get(metaId));
+              }
+              case 4:
+              case 5: {
+                var oid = i32(), name = str(), count = i32();
+                var members = [], binTypes = [], types = [];
+                for (var i = 0; i < count; i++) members.push(str());
+                for (var j = 0; j < count; j++) binTypes.push(u8());
+                for (var k = 0; k < count; k++) types.push(readAdditionalTypeInfo(binTypes[k]));
+                if (rt === 5) i32();
+                var cls = { name: name, members: members, types: types };
+                classes.set(oid, cls);
+                return readClassData(oid, cls);
+              }
+              case 6: {
+                var oid6 = i32(), txt = str();
+                objects.set(oid6, txt);
+                return txt;
+              }
+              case 7: {
+                var oid7 = i32(), arrType = u8(), rank = i32();
+                var total = 1;
+                for (var d = 0; d < rank; d++) total *= i32();
+                if (arrType === 3 || arrType === 4 || arrType === 5) {
+                  for (var lb = 0; lb < rank; lb++) i32();
+                }
+                var elemInfo = readAdditionalTypeInfo(u8());
+                var arr = [];
+                objects.set(oid7, arr);
+                for (var idx = 0; idx < total; ) {
+                  if (elemInfo.kind === "prim") {
+                    arr.push(readPrim(elemInfo.pt));
+                    idx += 1;
+                    continue;
+                  }
+                  var rec = readRecord();
+                  if (rec && rec.__nullCount) {
+                    for (var n = 0; n < rec.__nullCount; n++) arr.push(null);
+                    idx += rec.__nullCount;
+                  } else {
+                    arr.push(rec);
+                    idx += 1;
+                  }
+                }
+                return arr;
+              }
+              case 9: return { __ref: i32() };
+              case 10: return { __nullCount: 1 };
+              case 11: return { __end: true };
+              case 12: i32(); str(); return { __asm: true };
+              case 13: return { __nullCount: u8() };
+              case 14: return { __nullCount: i32() };
+              case 15: {
+                var oid15 = i32(), len15 = i32(), pt15 = u8();
+                var arr15 = [];
+                for (var x = 0; x < len15; x++) arr15.push(readPrim(pt15));
+                objects.set(oid15, arr15);
+                return arr15;
+              }
+              case 16:
+              case 17: {
+                var oid16 = i32(), len16 = i32();
+                var arr16 = [];
+                objects.set(oid16, arr16);
+                for (var y = 0; y < len16; ) {
+                  var item = readRecord();
+                  if (item && item.__nullCount) {
+                    for (var m = 0; m < item.__nullCount; m++) arr16.push(null);
+                    y += item.__nullCount;
+                  } else {
+                    arr16.push(item);
+                    y += 1;
+                  }
+                }
+                return arr16;
+              }
+              default:
+                return null;
+            }
+          }
+
+          while (pos < bytes.length) {
+            var r = readRecord();
+            if (!r || r.__end) break;
+          }
+
+          function resolve(val, seen) {
+            if (!seen) seen = new Set();
+            if (val && typeof val === "object") {
+              if (val.__nullCount) return null;
+              if (val.__ref !== undefined) return resolve(objects.get(val.__ref), seen);
+              if (seen.has(val)) return val;
+              seen.add(val);
+              if (Array.isArray(val)) {
+                for (var i = 0; i < val.length; i++) val[i] = resolve(val[i], seen);
+              } else {
+                Object.keys(val).forEach(function (k) { val[k] = resolve(val[k], seen); });
+              }
+            }
+            return val;
+          }
+          return resolve(objects.get(rootId));
+        } catch (_) {
+          return null;
+        }
+      }
+
+      // IndexedDB /idbfs helpers (creates/repairs Emscripten's required "timestamp" index)
+      function openValidIdbfs(repairedOnce) {
+        return new Promise(function (resolve, reject) {
+          if (!window.indexedDB) {
+            resolve(null);
+            return;
+          }
+          var req = indexedDB.open("/idbfs", 21);
+          req.onupgradeneeded = function (e) {
+            var db = e.target.result;
+            var tx = e.target.transaction;
+            var store = db.objectStoreNames.contains("FILE_DATA")
+              ? tx.objectStore("FILE_DATA")
+              : db.createObjectStore("FILE_DATA");
+            if (!store.indexNames.contains("timestamp")) {
+              store.createIndex("timestamp", "timestamp", { unique: false });
+            }
+          };
+          req.onerror = function () { reject(req.error || new Error("IDBFS open failed")); };
+          req.onsuccess = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains("FILE_DATA")) {
+              db.close();
+              if (repairedOnce) { resolve(null); return; }
+              var del0 = indexedDB.deleteDatabase("/idbfs");
+              del0.onsuccess = function () { openValidIdbfs(true).then(resolve, reject); };
+              del0.onerror = function () { resolve(null); };
+              return;
+            }
+            var checkTx = db.transaction("FILE_DATA", "readonly");
+            var checkStore = checkTx.objectStore("FILE_DATA");
+            if (checkStore.indexNames.contains("timestamp") || repairedOnce) {
+              resolve(db);
+              return;
+            }
+            var snapshot = [];
+            var cur = checkStore.openCursor();
+            cur.onsuccess = function (ev) {
+              var cursor = ev.target.result;
+              if (cursor) {
+                snapshot.push({ key: cursor.key, value: cursor.value });
+                cursor.continue();
+                return;
+              }
+              db.close();
+              var delReq = indexedDB.deleteDatabase("/idbfs");
+              delReq.onsuccess = function () {
+                openValidIdbfs(true).then(function (rebuiltDb) {
+                  if (!rebuiltDb || !snapshot.length) {
+                    resolve(rebuiltDb);
+                    return;
+                  }
+                  var wtx = rebuiltDb.transaction("FILE_DATA", "readwrite");
+                  var wstore = wtx.objectStore("FILE_DATA");
+                  snapshot.forEach(function (item) { wstore.put(item.value, item.key); });
+                  wtx.oncomplete = function () { resolve(rebuiltDb); };
+                  wtx.onerror = function () { resolve(rebuiltDb); };
+                }, reject);
+              };
+              delReq.onerror = function () { reject(delReq.error || new Error("IDBFS repair failed")); };
+            };
+            cur.onerror = function () { db.close(); resolve(null); };
+          };
+        });
+      }
+
+      function withIdbfs(mode, fn) {
+        return openValidIdbfs(false).then(function (db) {
+          if (!db) return null;
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction("FILE_DATA", mode);
+            var store = tx.objectStore("FILE_DATA");
+            Promise.resolve(fn(store)).then(function (res) {
+              tx.oncomplete = function () { db.close(); resolve(res); };
+              tx.onerror = function () { db.close(); reject(tx.error); };
+            }, function (err) {
+              db.close();
+              reject(err);
+            });
+          });
+        });
+      }
+
+      function ensureDirEntries(store, paths) {
+        var now = new Date();
+        paths.forEach(function (dirPath) {
+          var getReq = store.get(dirPath);
+          getReq.onsuccess = function () {
+            if (!getReq.result) {
+              store.put({ timestamp: now, mode: 16895 }, dirPath);
+            }
+          };
+        });
+      }
+
+      function readAllSharedEntries() {
+        return withIdbfs("readonly", function (store) {
+          return new Promise(function (resolve) {
+            var map = {};
+            var cur = store.openCursor();
+            cur.onsuccess = function (e) {
+              var cursor = e.target.result;
+              if (!cursor) { resolve(map); return; }
+              var key = cursor.key;
+              if (typeof key === "string" && key.indexOf(SHARED_PREFIX) === 0) {
+                map[key] = cursor.value;
+              }
+              cursor.continue();
+            };
+            cur.onerror = function () { resolve({}); };
+          });
+        }).catch(function () { return {}; });
+      }
+
+      function writePrefsJson(nextPrefs) {
+        var slotIndex = Math.max(0, Math.min(4, Number(nextPrefs.selectedSaveSlot) || 0));
+        var payload = new TextEncoder().encode(JSON.stringify(nextPrefs, null, 2));
+        return withIdbfs("readwrite", function (store) {
+          ensureDirEntries(store, [
+            SHARED_PREFIX,
+            PREFS_DIR,
+            SAVES_DIR,
+            SAVES_DIR + "/Slot" + (slotIndex + 1)
+          ]);
+          store.put({
+            timestamp: new Date(),
+            mode: 33206,
+            contents: payload
+          }, PREFS_KEY);
+        });
+      }
+
+      // Rank calculations matching RankHelper.cs, LevelSelectPanel.cs, LayerSelect.cs, ChapterSelectButton.cs
+      function rankMeta(rankNum, hasAssist) {
+        if (rankNum === undefined || rankNum === null || rankNum < 0) {
+          return { letter: "", color: "#ffffff", bg: "transparent", score: -1, isP: false, assist: false };
+        }
+        if (rankNum === 12 && !hasAssist) {
+          return { letter: "P", color: "#ffffff", bg: "#ffaf00", score: 4, isP: true, assist: false };
+        }
+        var letter = "D";
+        var color = "#0094ff";
+        var score = 0;
+        if (rankNum === 1) { letter = "C"; color = "#4cff00"; score = 1; }
+        else if (rankNum === 2) { letter = "B"; color = "#ffd800"; score = 2; }
+        else if (rankNum === 3) { letter = "A"; color = "#ff6a00"; score = 3; }
+        else if (rankNum >= 4 && rankNum <= 6) { letter = "S"; color = "#ff0000"; score = 4; }
+        if (hasAssist) {
+          return { letter: letter, color: "#000000", bg: "#4d99e6", score: score, isP: false, assist: true };
+        }
+        return { letter: letter, color: color, bg: "transparent", score: score, isP: false, assist: false };
+      }
+
+      function avgRankMeta(avgScore, allPerfect, allGold) {
+        if (allPerfect) {
+          return { letter: "P", color: "#ffffff", bg: "#ffaf00", isP: true, gold: allGold };
+        }
+        var letter = "D", color = "#0094ff";
+        if (avgScore === 1) { letter = "C"; color = "#4cff00"; }
+        else if (avgScore === 2) { letter = "B"; color = "#ffd800"; }
+        else if (avgScore === 3) { letter = "A"; color = "#ff6a00"; }
+        else if (avgScore >= 4) { letter = "S"; color = "#ff0000"; }
+        return { letter: letter, color: color, bg: "transparent", isP: false, gold: false };
+      }
+
+      function getLevelEval(lv) {
+        var diff = Math.max(0, Math.min(5, Number(state.prefs.difficulty) || 0));
+        var rd = lv.levelNum > 0 ? state.slotStats.ranks[lv.levelNum] : null;
+        if (!rd || rd.levelNumber !== lv.levelNum || !Array.isArray(rd.ranks)) {
+          return { complete: false, meta: rankMeta(-1, false), secretsFound: 0, secretsTotal: lv.secrets, challenge: false, gold: false };
+        }
+        var r = rd.ranks[diff];
+        var assist = Array.isArray(rd.majorAssists) ? Boolean(rd.majorAssists[diff]) : false;
+        var meta = rankMeta(r, assist);
+        var secretsTotal = typeof rd.secretsAmount === "number" ? rd.secretsAmount : lv.secrets;
+        var foundArr = Array.isArray(rd.secretsFound) ? rd.secretsFound : [];
+        var foundCount = 0;
+        for (var i = 0; i < secretsTotal && i < foundArr.length; i++) {
+          if (foundArr[i]) foundCount += 1;
+        }
+        var allSecrets = secretsTotal === 0 || foundCount >= secretsTotal;
+        var challengeDone = Boolean(rd.challenge);
+        var gold = meta.isP && allSecrets && (!lv.challenge || challengeDone);
+        return {
+          complete: r !== undefined && r >= 0,
+          meta: meta,
+          secretsFound: foundCount,
+          secretsTotal: secretsTotal,
+          challenge: challengeDone,
+          gold: gold
+        };
+      }
+
+      function getLayerEval(layer) {
+        if (!layer.isCampaignLayer) {
+          return { complete: false, meta: null, gold: false };
+        }
+        var count = layer.levels.length;
+        var checked = 0;
+        var total = 0;
+        var perfects = 0;
+        var golds = 0;
+        layer.levels.forEach(function (lv) {
+          var ev = getLevelEval(lv);
+          if (ev.complete) {
+            checked += 1;
+            total += ev.meta.score;
+            if (ev.meta.isP) perfects += 1;
+            if (ev.gold) golds += 1;
+          }
+        });
+        if (checked < count || count === 0) {
+          return { complete: false, meta: null, gold: false };
+        }
+        var allP = perfects === count;
+        var allG = golds === count;
+        var trueScore = Math.round(total / count);
+        return {
+          complete: true,
+          meta: avgRankMeta(trueScore, allP, allG),
+          gold: allG
+        };
+      }
+
+      function getChapterEval(ch) {
+        if (ch.type === "sanctums") {
+          var p1 = getLevelEval(ch.layers[0].levels[0]);
+          var p2 = getLevelEval(ch.layers[0].levels[1]);
+          var both = p1.complete && p2.complete;
+          if (!both) return { unlocked: true, complete: false, meta: rankMeta(-1, false), gold: false };
+          var allP = p1.meta.isP && p2.meta.isP;
+          var avg = Math.floor((p1.meta.score + p2.meta.score) / 2);
+          return { unlocked: true, complete: true, meta: avgRankMeta(avg, allP, allP), gold: allP };
+        }
+        var unlocked = state.webSettings.unlockAll || state.slotStats.maxProgress >= ch.unlockLevel;
+        var campaignLayers = ch.layers.filter(function (l) { return l.isCampaignLayer; });
+        var complete = true;
+        var total = 0;
+        var allP = 0;
+        var golds = 0;
+        campaignLayers.forEach(function (layer) {
+          var le = getLayerEval(layer);
+          if (!le.complete) {
+            complete = false;
+          } else {
+            total += le.meta.isP ? 4 : rankLetterToScore(le.meta.letter);
+            if (le.meta.isP) allP += 1;
+            if (le.gold) golds += 1;
+          }
+        });
+        if (!complete || campaignLayers.length === 0) {
+          return { unlocked: unlocked, complete: false, meta: rankMeta(-1, false), gold: false };
+        }
+        var chAllP = allP === campaignLayers.length;
+        var chAllG = golds === campaignLayers.length;
+        var avgScore = Math.floor(total / campaignLayers.length);
+        return {
+          unlocked: unlocked,
+          complete: true,
+          meta: avgRankMeta(avgScore, chAllP, chAllG),
+          gold: chAllG
+        };
+      }
+
+      function rankLetterToScore(letter) {
+        if (letter === "P" || letter === "S") return 4;
+        if (letter === "A") return 3;
+        if (letter === "B") return 2;
+        if (letter === "C") return 1;
+        return 0;
+      }
+
+      function isLevelUnlocked(lv, chapter) {
+        if (state.webSettings.unlockAll) return true;
+        if (lv.primeIndex) {
+          return (state.slotStats.primeLevels[lv.primeIndex - 1] || 0) > 0;
+        }
+        if (lv.encoreIndex) {
+          return state.slotStats.encores >= (lv.encoreIndex - 1);
+        }
+        if (lv.secretIndex !== undefined) {
+          var sm = state.slotStats.general && Array.isArray(state.slotStats.general.secretMissions)
+            ? state.slotStats.general.secretMissions[lv.secretIndex]
+            : 0;
+          return sm > 0 || state.slotStats.maxProgress >= chapter.unlockLevel;
+        }
+        if (lv.levelNum <= 0) return true;
+        return state.slotStats.maxProgress >= lv.levelNum;
+      }
+
+      function buildLaunchHref(chapterId, sceneName) {
+        var targetScene = state.webSettings.directLaunchMode === "menu" ? "Main Menu" : sceneName;
+        return "./" + chapterId + "/?scene=" + encodeURIComponent(targetScene);
+      }
+
+      async function reloadFromIdbfs() {
+        var entries = await readAllSharedEntries();
+
+        // Parse Prefs.json
+        var prefs = Object.assign({}, DEFAULT_PREFS);
+        var prefsEntry = entries[PREFS_KEY];
+        if (prefsEntry && prefsEntry.contents && prefsEntry.contents.length > 0) {
+          try {
+            var parsed = JSON.parse(new TextDecoder().decode(new Uint8Array(prefsEntry.contents)));
+            if (parsed && typeof parsed === "object") {
+              Object.assign(prefs, parsed);
+            }
+          } catch (_) {}
+        }
+        state.prefs = prefs;
+        var slotIdx = Math.max(0, Math.min(4, Number(prefs.selectedSaveSlot) || 0));
+        var diff = Math.max(0, Math.min(5, Number(prefs.difficulty) || 2));
+
+        // Slot presence + current slot .bepis parsing
+        var slotHasFiles = [false, false, false, false, false];
+        Object.keys(entries).forEach(function (k) {
+          var m = k.match(/^\/idbfs\/ultrakill-web-shared\/Saves\/Slot([1-5])\/.*\.bepis$/i);
+          if (m && entries[k] && entries[k].contents && entries[k].contents.length > 0) {
+            slotHasFiles[Number(m[1]) - 1] = true;
+          }
+        });
+
+        var slotPrefix = SAVES_DIR + "/Slot" + (slotIdx + 1) + "/";
+        var maxProgress = 1;
+        var primeLevels = [0, 0, 0];
+        var encores = 0;
+
+        for (var d = diff; d <= 5; d++) {
+          var dpEntry = entries[slotPrefix + "difficulty" + d + "progress.bepis"];
+          if (dpEntry && dpEntry.contents) {
+            var gp = parseNRBF(new Uint8Array(dpEntry.contents));
+            if (gp && gp.difficulty === d) {
+              if (typeof gp.levelNum === "number" && gp.levelNum > maxProgress) {
+                maxProgress = gp.levelNum;
+              }
+              if (Array.isArray(gp.primeLevels)) {
+                for (var pi = 0; pi < 3; pi++) {
+                  var pv = Number(gp.primeLevels[pi]) || 0;
+                  if (pv > primeLevels[pi]) primeLevels[pi] = pv;
+                }
+              }
+              if (typeof gp.encores === "number" && gp.encores > encores) {
+                encores = gp.encores;
+              }
+            }
+          }
+        }
+
+        var ranks = {};
+        Object.keys(entries).forEach(function (key) {
+          if (key.indexOf(slotPrefix) !== 0) return;
+          var name = key.slice(slotPrefix.length);
+          var lm = name.match(/^lvl(\d+)progress\.bepis$/i);
+          if (lm && entries[key] && entries[key].contents) {
+            var rd = parseNRBF(new Uint8Array(entries[key].contents));
+            if (rd) ranks[Number(lm[1])] = rd;
+          }
+        });
+
+        var cyberEntry = entries[slotPrefix + "cybergrindhighscore.bepis"];
+        var cyber = cyberEntry && cyberEntry.contents ? parseNRBF(new Uint8Array(cyberEntry.contents)) : null;
+
+        var genEntry = entries[slotPrefix + "generalprogress.bepis"];
+        var general = genEntry && genEntry.contents ? parseNRBF(new Uint8Array(genEntry.contents)) : null;
+
+        state.slotStats = {
+          maxProgress: maxProgress,
+          primeLevels: primeLevels,
+          encores: encores,
+          ranks: ranks,
+          cyber: cyber,
+          general: general,
+          slotHasFiles: slotHasFiles
+        };
+
+        renderAll();
+      }
+
+      async function checkChapterBuilds() {
+        var avail = {};
+        try {
+          var res = await fetch("./chapters.json", { cache: "no-store" });
+          if (res.ok) {
+            var manifest = await res.json();
+            if (manifest && Array.isArray(manifest.built)) {
+              manifest.built.forEach(function (id) { avail[id] = true; });
+            }
+          }
+        } catch (_) {}
+        await Promise.all(["prelude", "act1", "act2", "act3", "secrets"].map(async function (id) {
+          if (avail[id]) return;
+          try {
+            var r = await fetch("./" + id + "/Build/" + id + ".loader.js", { method: "HEAD", cache: "no-store" });
+            avail[id] = r.ok;
+          } catch (_) {
+            avail[id] = false;
+          }
+        }));
+        state.availability = avail;
+        renderAll();
+      }
+
+      function createRankBox(meta) {
+        var box = document.createElement("span");
+        box.className = "rank-box";
+        if (meta && meta.letter) {
+          box.textContent = meta.letter;
+          if (meta.isP) {
+            box.classList.add("is-gold");
+          } else if (meta.assist) {
+            box.classList.add("is-assist");
+          } else {
+            box.style.color = meta.color;
+          }
+        }
+        return box;
+      }
+
+      function renderChapterView() {
+        var diffIdx = Math.max(0, Math.min(5, Number(state.prefs.difficulty) || 0));
+        var diffName = diffIdx === 5 ? "ULTRAKILL MUST DIE" : (DIFFICULTIES[diffIdx] ? DIFFICULTIES[diffIdx].name : "STANDARD");
+        document.getElementById("btn-difficulty").textContent = "-- " + diffName + " --";
+
+        var list = document.getElementById("chapter-list");
+        list.innerHTML = "";
+
+        // Campaign rows (Prelude, Act I, Act II, Act III) matching screenshot order
+        CHAPTER_DEFS.slice(0, 4).forEach(function (ch) {
+          var built = !!state.availability[ch.id];
+          var ev = getChapterEval(ch);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "uk-row";
+          if (!built) btn.classList.add("is-unbuilt");
+          if (!ev.unlocked) btn.classList.add("is-locked");
+          if (ev.gold) btn.classList.add("is-gold");
+
+          var label = document.createElement("span");
+          label.textContent = ev.unlocked ? ch.title : ch.lockedTitle;
+          btn.appendChild(label);
+
+          if (ev.unlocked) {
+            btn.appendChild(createRankBox(ev.meta));
+          }
+
+          btn.addEventListener("click", function () {
+            if (!built) {
+              setStatus("BUILD FOR " + ch.title + " IS MISSING ON DISK.", true);
+              return;
+            }
+            if (!ev.unlocked) {
+              setStatus("LOCKED BY SAVE PROGRESSION — ENABLE UNLOCK ALL IN TWEAKS TO BYPASS.", true, "OPEN TWEAKS", function () {
+                showView("tweaks");
+              });
+              return;
+            }
+            state.activeChapterId = ch.id;
+            showView("levels");
+          });
+          list.appendChild(btn);
+        });
+
+        // Visual gap matching screenshot
+        var gap = document.createElement("div");
+        gap.className = "stack-gap";
+        list.appendChild(gap);
+
+        // THE CYBER GRIND direct link
+        var preludeReady = !!state.availability.prelude;
+        var cgLink = document.createElement(preludeReady ? "a" : "button");
+        cgLink.className = "uk-row";
+        if (preludeReady) {
+          cgLink.href = "./prelude/?scene=" + encodeURIComponent("Endless");
+        } else {
+          cgLink.type = "button";
+          cgLink.classList.add("is-unbuilt");
+        }
+        var cgText = document.createElement("span");
+        cgText.textContent = "THE CYBER GRIND";
+        cgLink.appendChild(cgText);
+
+        var waveBox = document.createElement("span");
+        waveBox.className = "rank-box";
+        var cyber = state.slotStats.cyber;
+        var bestWave = cyber && Array.isArray(cyber.preciseWavesByDifficulty)
+          ? Math.floor(Number(cyber.preciseWavesByDifficulty[diffIdx]) || 0)
+          : 0;
+        if (bestWave > 0) {
+          waveBox.textContent = "W" + bestWave;
+          waveBox.classList.add("is-wave");
+        }
+        cgLink.appendChild(waveBox);
+        list.appendChild(cgLink);
+
+        // SANDBOX direct link
+        var sbLink = document.createElement(preludeReady ? "a" : "button");
+        sbLink.className = "uk-row";
+        if (preludeReady) {
+          sbLink.href = "./prelude/?scene=" + encodeURIComponent("uk_construct");
+        } else {
+          sbLink.type = "button";
+          sbLink.classList.add("is-unbuilt");
+        }
+        var sbText = document.createElement("span");
+        sbText.textContent = "SANDBOX";
+        sbLink.appendChild(sbText);
+        list.appendChild(sbLink);
+
+        // PRIME / ENCORE / SECRETS chapter
+        var secCh = CHAPTER_DEFS[4];
+        var secBuilt = !!state.availability.secrets;
+        var secEv = getChapterEval(secCh);
+        var secBtn = document.createElement("button");
+        secBtn.type = "button";
+        secBtn.className = "uk-row";
+        if (!secBuilt) secBtn.classList.add("is-unbuilt");
+        if (secEv.gold) secBtn.classList.add("is-gold");
+        var secLabel = document.createElement("span");
+        secLabel.textContent = secCh.title;
+        secBtn.appendChild(secLabel);
+        secBtn.appendChild(createRankBox(secEv.meta));
+        secBtn.addEventListener("click", function () {
+          if (!secBuilt) {
+            setStatus("BUILD FOR PRIME / SECRETS IS MISSING ON DISK.", true);
+            return;
+          }
+          state.activeChapterId = "secrets";
+          showView("levels");
+        });
+        list.appendChild(secBtn);
+
+        // Update save slot buttons
+        var activeSlot = Math.max(0, Math.min(4, Number(state.prefs.selectedSaveSlot) || 0));
+        document.querySelectorAll(".slot-btn").forEach(function (sb) {
+          var idx = Number(sb.getAttribute("data-slot"));
+          sb.setAttribute("aria-pressed", String(idx === activeSlot));
+          sb.title = state.slotStats.slotHasFiles[idx] ? "Slot " + (idx + 1) + " (has save data)" : "Slot " + (idx + 1) + " (empty)";
+        });
+      }
+
+      function renderLevelsView() {
+        var ch = CHAPTER_DEFS.find(function (c) { return c.id === state.activeChapterId; }) || CHAPTER_DEFS[0];
+        document.getElementById("heading-levels").textContent = "-- " + ch.title + " --";
+
+        var menuBtn = document.getElementById("btn-chapter-menu");
+        menuBtn.href = "./" + ch.id + "/?scene=" + encodeURIComponent("Main Menu");
+
+        var container = document.getElementById("levels-container");
+        container.innerHTML = "";
+
+        ch.layers.forEach(function (layer) {
+          var block = document.createElement("div");
+          var le = getLayerEval(layer);
+          block.className = "layer-block" + (le.gold ? " is-gold" : "");
+
+          var head = document.createElement("div");
+          head.className = "layer-head";
+          var titleSpan = document.createElement("span");
+          titleSpan.textContent = layer.name;
+          head.appendChild(titleSpan);
+          if (le.meta) {
+            head.appendChild(createRankBox(le.meta));
+          }
+          block.appendChild(head);
+
+          var list = document.createElement("div");
+          list.className = "level-list";
+
+          layer.levels.forEach(function (lv) {
+            var unlocked = isLevelUnlocked(lv, ch);
+            var ev = getLevelEval(lv);
+            var el = document.createElement(unlocked ? "a" : "button");
+            el.className = "uk-row level-row";
+            if (!unlocked) {
+              el.type = "button";
+              el.classList.add("is-locked");
+              el.addEventListener("click", function () {
+                setStatus("LEVEL LOCKED IN SAVE — ENABLE UNLOCK ALL IN TWEAKS TO JUMP DIRECTLY.", true);
+              });
+            } else {
+              el.href = buildLaunchHref(ch.id, lv.scene);
+              if (ev.gold) el.classList.add("is-gold");
+            }
+
+            var left = document.createElement("span");
+            left.className = "uk-row-label";
+            var nameText = document.createElement("span");
+            nameText.textContent = unlocked ? (lv.code + ": " + lv.label) : (lv.code + ": ???");
+            left.appendChild(nameText);
+
+            if (unlocked && (ev.secretsTotal > 0 || lv.challenge)) {
+              var metaRow = document.createElement("span");
+              metaRow.className = "level-meta";
+              if (ev.secretsTotal > 0) {
+                var pips = document.createElement("span");
+                pips.className = "secrets-pips";
+                pips.title = ev.secretsFound + "/" + ev.secretsTotal + " Secrets";
+                for (var s = 0; s < ev.secretsTotal; s++) {
+                  var pip = document.createElement("span");
+                  pip.className = "pip" + (s < ev.secretsFound ? " is-found" : "");
+                  pips.appendChild(pip);
+                }
+                metaRow.appendChild(pips);
+              }
+              if (lv.challenge) {
+                var ctag = document.createElement("span");
+                ctag.className = "challenge-tag" + (ev.challenge ? " is-done" : "");
+                ctag.textContent = ev.challenge ? "CHALLENGE COMPLETE" : "CHALLENGE";
+                metaRow.appendChild(ctag);
+              }
+              left.appendChild(metaRow);
+            }
+            el.appendChild(left);
+
+            if (unlocked && lv.levelNum > 0) {
+              el.appendChild(createRankBox(ev.meta));
+            }
+
+            list.appendChild(el);
+          });
+
+          block.appendChild(list);
+          container.appendChild(block);
+        });
+      }
+
+      function renderDifficultyView() {
+        var list = document.getElementById("difficulty-list");
+        list.innerHTML = "";
+        var cur = Number(state.prefs.difficulty);
+        if (isNaN(cur)) cur = 2;
+
+        DIFFICULTIES.forEach(function (d) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "uk-row";
+          if (cur === d.id) btn.classList.add("is-gold");
+
+          var copy = document.createElement("span");
+          copy.className = "uk-row-label";
+          var title = document.createElement("span");
+          title.textContent = d.name;
+          var sub = document.createElement("span");
+          sub.className = "uk-row-sub";
+          sub.textContent = d.desc;
+          copy.appendChild(title);
+          copy.appendChild(sub);
+          btn.appendChild(copy);
+
+          var tag = document.createElement("span");
+          tag.className = "rank-box" + (cur === d.id ? " is-gold" : "");
+          tag.textContent = cur === d.id ? "*" : "";
+          btn.appendChild(tag);
+
+          btn.addEventListener("click", async function () {
+            state.prefs.difficulty = d.id;
+            await writePrefsJson(state.prefs);
+            await reloadFromIdbfs();
+            showView("chapters");
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      function addToggleRow(parent, name, hint, checked, onChange) {
+        var row = document.createElement("div");
+        row.className = "control-row";
+        var copy = document.createElement("div");
+        copy.className = "control-copy";
+        var n = document.createElement("span");
+        n.className = "control-name";
+        n.textContent = name;
+        copy.appendChild(n);
+        if (hint) {
+          var h = document.createElement("span");
+          h.className = "control-hint";
+          h.textContent = hint;
+          copy.appendChild(h);
+        }
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toggle-btn";
+        btn.setAttribute("role", "switch");
+        btn.setAttribute("aria-checked", String(Boolean(checked)));
+        btn.textContent = checked ? "ON" : "OFF";
+        btn.addEventListener("click", function () {
+          var next = btn.getAttribute("aria-checked") !== "true";
+          btn.setAttribute("aria-checked", String(next));
+          btn.textContent = next ? "ON" : "OFF";
+          onChange(next);
+        });
+
+        row.appendChild(copy);
+        row.appendChild(btn);
+        parent.appendChild(row);
+      }
+
+      function addRangeRow(parent, name, hint, min, max, step, value, formatFn, onChange) {
+        var row = document.createElement("div");
+        row.className = "control-row";
+        var copy = document.createElement("div");
+        copy.className = "control-copy";
+        var n = document.createElement("span");
+        n.className = "control-name";
+        n.textContent = name;
+        copy.appendChild(n);
+        if (hint) {
+          var h = document.createElement("span");
+          h.className = "control-hint";
+          h.textContent = hint;
+          copy.appendChild(h);
+        }
+
+        var wrap = document.createElement("div");
+        wrap.className = "range-wrap";
+        var input = document.createElement("input");
+        input.type = "range";
+        input.min = String(min);
+        input.max = String(max);
+        input.step = String(step);
+        input.value = String(value);
+        input.setAttribute("aria-label", name);
+
+        var valSpan = document.createElement("span");
+        valSpan.className = "range-val";
+        valSpan.textContent = formatFn(value);
+
+        input.addEventListener("input", function () {
+          var v = Number(input.value);
+          valSpan.textContent = formatFn(v);
+        });
+        input.addEventListener("change", function () {
+          onChange(Number(input.value));
+        });
+
+        wrap.appendChild(input);
+        wrap.appendChild(valSpan);
+        row.appendChild(copy);
+        row.appendChild(wrap);
+        parent.appendChild(row);
+      }
+
+      function renderTweaksView() {
+        var list = document.getElementById("tweaks-list");
+        list.innerHTML = "";
+
+        addToggleRow(
+          list,
+          "Unlock All Chapters & Levels",
+          null,
+          state.webSettings.unlockAll,
+          function (v) {
+            state.webSettings.unlockAll = v;
+            saveWebSettings();
+            renderAll();
+          }
+        );
+
+        addRangeRow(
+          list,
+          "Master Volume",
+          null,
+          0, 1, 0.05,
+          typeof state.prefs.allVolume === "number" ? state.prefs.allVolume : 1,
+          function (v) { return Math.round(v * 100) + "%"; },
+          function (v) { state.prefs.allVolume = v; writePrefsJson(state.prefs); }
+        );
+
+        addRangeRow(
+          list,
+          "Music Volume",
+          null,
+          0, 1, 0.05,
+          typeof state.prefs.musicVolume === "number" ? state.prefs.musicVolume : 0.6,
+          function (v) { return Math.round(v * 100) + "%"; },
+          function (v) { state.prefs.musicVolume = v; writePrefsJson(state.prefs); }
+        );
+
+        addRangeRow(
+          list,
+          "SFX Volume",
+          null,
+          0, 1, 0.05,
+          typeof state.prefs.sfxVolume === "number" ? state.prefs.sfxVolume : 1,
+          function (v) { return Math.round(v * 100) + "%"; },
+          function (v) { state.prefs.sfxVolume = v; writePrefsJson(state.prefs); }
+        );
+
+        addRangeRow(
+          list,
+          "Mouse Sensitivity",
+          null,
+          5, 150, 1,
+          typeof state.prefs.mouseSensitivity === "number" ? state.prefs.mouseSensitivity : 50,
+          function (v) { return String(Math.round(v)); },
+          function (v) { state.prefs.mouseSensitivity = v; writePrefsJson(state.prefs); }
+        );
+
+        addRangeRow(
+          list,
+          "Field of View",
+          null,
+          60, 130, 1,
+          typeof state.prefs.fieldOfView === "number" ? state.prefs.fieldOfView : 105,
+          function (v) { return Math.round(v) + "deg"; },
+          function (v) { state.prefs.fieldOfView = v; writePrefsJson(state.prefs); }
+        );
+
+        addToggleRow(
+          list,
+          "Camera Tilt",
+          null,
+          state.prefs.cameraTilt !== false,
+          function (v) { state.prefs.cameraTilt = v; writePrefsJson(state.prefs); }
+        );
+
+        addToggleRow(
+          list,
+          "Subtitles",
+          null,
+          Boolean(state.prefs.subtitlesEnabled),
+          function (v) { state.prefs.subtitlesEnabled = v; writePrefsJson(state.prefs); }
+        );
+
+        addToggleRow(
+          list,
+          "Major Assists",
+          null,
+          Boolean(state.prefs.majorAssist),
+          function (v) { state.prefs.majorAssist = v; writePrefsJson(state.prefs); }
+        );
+      }
+
+      function renderSettingsView() {
+        var list = document.getElementById("settings-list");
+        list.innerHTML = "";
+
+        addToggleRow(
+          list,
+          "Auto Fullscreen",
+          null,
+          state.webSettings.autoFullscreen,
+          function (v) { state.webSettings.autoFullscreen = v; saveWebSettings(); }
+        );
+
+        addToggleRow(
+          list,
+          "Lock Mouse on Input",
+          null,
+          state.webSettings.lockPointerOnInput,
+          function (v) { state.webSettings.lockPointerOnInput = v; saveWebSettings(); }
+        );
+
+        addToggleRow(
+          list,
+          "Ctrl+W Safe Capture",
+          null,
+          state.webSettings.ctrlWSafeCapture,
+          function (v) { state.webSettings.ctrlWSafeCapture = v; saveWebSettings(); }
+        );
+
+        addToggleRow(
+          list,
+          "Confirm Tab Close",
+          null,
+          state.webSettings.beforeunloadGuard,
+          function (v) { state.webSettings.beforeunloadGuard = v; saveWebSettings(); }
+        );
+
+        addToggleRow(
+          list,
+          "Direct Level Launch",
+          null,
+          state.webSettings.directLaunchMode !== "menu",
+          function (v) {
+            state.webSettings.directLaunchMode = v ? "level" : "menu";
+            saveWebSettings();
+          }
+        );
+
+        updateStorageInfo();
+      }
+
+      async function updateStorageInfo() {
+        var infoEl = document.getElementById("storage-info");
+        if (!navigator.storage || !navigator.storage.estimate) {
+          infoEl.textContent = "";
+          return;
+        }
+        try {
+          if (typeof navigator.storage.persisted === "function" && typeof navigator.storage.persist === "function") {
+            var already = await navigator.storage.persisted();
+            if (!already) await navigator.storage.persist();
+          }
+          var est = await navigator.storage.estimate();
+          var usedMb = ((est.usage || 0) / (1024 * 1024)).toFixed(1);
+          infoEl.textContent = "CACHE USED: " + usedMb + " MB";
+        } catch (_) {
+          infoEl.textContent = "";
+        }
+      }
+
+      function fitToViewport() {
+        var frame = document.querySelector(".terminal-frame");
+        if (!frame) return;
+        var w = frame.offsetWidth || 500;
+        var h = frame.offsetHeight || 500;
+        var availW = Math.max(240, window.innerWidth - 32);
+        var availH = Math.max(240, window.innerHeight - 28);
+        var scale = Math.min(availW / w, availH / h);
+        if (!isFinite(scale) || scale <= 0) scale = 1;
+        frame.style.setProperty("--ui-scale", String(scale));
+      }
+
+      window.addEventListener("resize", fitToViewport);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitToViewport);
+      }
+
+      function showView(viewName) {
+        state.view = viewName;
+        state.pendingConfirm = null;
+        resetConfirmButtons();
+        setStatus("");
+        ["chapters", "levels", "difficulty", "tweaks", "settings"].forEach(function (v) {
+          var el = document.getElementById("view-" + v);
+          if (el) el.hidden = (v !== viewName);
+        });
+        renderAll();
+      }
+
+      function renderAll() {
+        renderChapterView();
+        if (state.view === "levels") renderLevelsView();
+        if (state.view === "difficulty") renderDifficultyView();
+        if (state.view === "tweaks") renderTweaksView();
+        if (state.view === "settings") renderSettingsView();
+        fitToViewport();
+      }
+
+      function resetConfirmButtons() {
+        document.getElementById("btn-wipe").textContent = "WIPE SLOT";
+        document.getElementById("btn-wipe-all-idbfs").textContent = "WIPE ALL DATA";
+        document.getElementById("btn-clear-wasm-cache").textContent = "CLEAR CACHE";
+        document.getElementById("btn-reset-prefs").textContent = "RESET";
+      }
+
+      function confirmStep(key, btnEl, confirmText, actionFn) {
+        if (state.pendingConfirm === key) {
+          state.pendingConfirm = null;
+          resetConfirmButtons();
+          actionFn();
+          return;
+        }
+        resetConfirmButtons();
+        state.pendingConfirm = key;
+        btnEl.textContent = confirmText;
+      }
+
+      // Event bindings
+      document.getElementById("btn-difficulty").addEventListener("click", function () {
+        showView("difficulty");
+      });
+      document.getElementById("btn-open-tweaks").addEventListener("click", function () {
+        showView("tweaks");
+      });
+      document.getElementById("btn-open-settings").addEventListener("click", function () {
+        showView("settings");
+      });
+
+      document.querySelectorAll("[data-back]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          showView(btn.getAttribute("data-back"));
+        });
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && state.view !== "chapters") {
+          e.preventDefault();
+          showView("chapters");
+        }
+      });
+
+      document.querySelectorAll(".slot-btn").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          var idx = Number(btn.getAttribute("data-slot")) || 0;
+          state.prefs.selectedSaveSlot = idx;
+          await writePrefsJson(state.prefs);
+          await reloadFromIdbfs();
+          setStatus("SWITCHED TO SAVE SLOT " + (idx + 1) + ".", false);
+        });
+      });
+
+      document.getElementById("btn-export").addEventListener("click", async function () {
+        var entries = await readAllSharedEntries();
+        var files = {};
+        Object.keys(entries).forEach(function (k) {
+          var val = entries[k];
+          if (!val) return;
+          files[k] = {
+            timestamp: val.timestamp ? new Date(val.timestamp).toISOString() : new Date().toISOString(),
+            mode: val.mode || 33206,
+            contents: val.contents ? Array.from(new Uint8Array(val.contents)) : []
+          };
+        });
+        var payload = JSON.stringify({ version: 1, prefix: SHARED_PREFIX, files: files });
+        var blob = new Blob([payload], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "ultrakill-web-shared-save.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus("EXPORTED " + Object.keys(files).length + " SHARED SAVE ENTRIES.", false);
+      });
+
+      document.getElementById("btn-import").addEventListener("click", function () {
+        document.getElementById("import-file").click();
+      });
+
+      document.getElementById("import-file").addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        file.text().then(function (txt) {
+          var parsed = JSON.parse(txt);
+          if (!parsed || !parsed.files) throw new Error("Invalid save JSON");
+          return withIdbfs("readwrite", function (store) {
+            ensureDirEntries(store, [SHARED_PREFIX, PREFS_DIR, SAVES_DIR]);
+            Object.keys(parsed.files).forEach(function (key) {
+              if (key.indexOf(SHARED_PREFIX) !== 0) return;
+              var entry = parsed.files[key];
+              var rec = {
+                timestamp: new Date(entry.timestamp || Date.now()),
+                mode: entry.mode || 33206
+              };
+              if (rec.mode !== 16895 || (entry.contents && entry.contents.length)) {
+                rec.contents = new Uint8Array(entry.contents || []);
+              }
+              store.put(rec, key);
+            });
+          });
+        }).then(function () {
+          return reloadFromIdbfs();
+        }).then(function () {
+          setStatus("SAVE ARCHIVE IMPORTED CLEANLY.", false);
+        }).catch(function (err) {
+          setStatus("IMPORT FAILED: " + (err && err.message ? err.message : "INVALID FILE"), true);
+        });
+        ev.target.value = "";
+      });
+
+      document.getElementById("btn-wipe").addEventListener("click", function () {
+        var activeSlot = Math.max(0, Math.min(4, Number(state.prefs.selectedSaveSlot) || 0));
+        confirmStep("wipe-slot", this, "CONFIRM WIPE SLOT " + (activeSlot + 1) + "?", async function () {
+          var prefix = SAVES_DIR + "/Slot" + (activeSlot + 1) + "/";
+          await withIdbfs("readwrite", function (store) {
+            return new Promise(function (resolve) {
+              var cur = store.openCursor();
+              cur.onsuccess = function (e) {
+                var cursor = e.target.result;
+                if (!cursor) { resolve(); return; }
+                if (typeof cursor.key === "string" && cursor.key.indexOf(prefix) === 0) {
+                  cursor.delete();
+                }
+                cursor.continue();
+              };
+            });
+          });
+          await reloadFromIdbfs();
+          setStatus("SLOT " + (activeSlot + 1) + " WIPED.", false);
+        });
+      });
+
+      document.getElementById("btn-reset-prefs").addEventListener("click", function () {
+        confirmStep("reset-prefs", this, "CONFIRM RESET?", async function () {
+          state.prefs = Object.assign({}, DEFAULT_PREFS);
+          await writePrefsJson(state.prefs);
+          await reloadFromIdbfs();
+          setStatus("IN-GAME PREFS RESET TO DEFAULTS.", false);
+        });
+      });
+
+      document.getElementById("btn-clear-wasm-cache").addEventListener("click", function () {
+        confirmStep("clear-cache", this, "CONFIRM CLEAR?", async function () {
+          try {
+            if (window.indexedDB) {
+              await new Promise(function (resolve) {
+                var req = indexedDB.deleteDatabase("UnityCache");
+                req.onsuccess = resolve;
+                req.onerror = resolve;
+                req.onblocked = resolve;
+              });
+            }
+            if (navigator.storage && typeof navigator.storage.getDirectory === "function") {
+              var opfsRoot = await navigator.storage.getDirectory();
+              await opfsRoot.removeEntry("ultrakill-chunks", { recursive: true }).catch(function () {});
+            }
+            updateStorageInfo();
+            setStatus("WASM & OPFS CACHE CLEARED (SAVES KEPT).", false);
+          } catch (_) {
+            setStatus("FAILED TO CLEAR CACHE.", true);
+          }
+        });
+      });
+
+      document.getElementById("btn-wipe-all-idbfs").addEventListener("click", function () {
+        confirmStep("wipe-all", this, "CONFIRM WIPE ALL?", async function () {
+          await withIdbfs("readwrite", function (store) {
+            return new Promise(function (resolve) {
+              var cur = store.openCursor();
+              cur.onsuccess = function (e) {
+                var cursor = e.target.result;
+                if (!cursor) { resolve(); return; }
+                if (typeof cursor.key === "string" && cursor.key.indexOf(SHARED_PREFIX) === 0) {
+                  cursor.delete();
+                }
+                cursor.continue();
+              };
+            });
+          });
+          await reloadFromIdbfs();
+          updateStorageInfo();
+          setStatus("ALL SHARED SAVES & PREFS WIPED.", false);
+        });
+      });
+
+      reloadFromIdbfs();
+      checkChapterBuilds();
+    })();
+  </script>
+</body>
+</html>
