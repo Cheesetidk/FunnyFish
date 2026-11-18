@@ -1,0 +1,31 @@
+# Unsplit WebGL payloads >= 25 MiB & duplicated chapter copies (packed into chunks + web-build/assets/)
+# Deploy web-build/*/Build/*.part* + chunks.json + web-build/assets/* instead.
+web-build/*/Build/*.data
+web-build/*/Build/*.wasm
+web-build/*/Build/*.data.br
+web-build/*/Build/*.wasm.br
+web-build/*/Build/*.data.gz
+web-build/*/Build/*.wasm.gz
+web-build/*/Build/*.framework.js
+web-build/*/StreamingAssets/
+web-build/assets/runtime-*.json
+
+# Raw reverse-engineering dumps, obsolete early port, logs, and test artifacts
+AuxiliaryFiles/
+dnspy-dump/
+ExportedProject/
+prelude-port/
+*.log
+.playwright-cli/
+
+# Unity generated workspace caches & IDE files (keep unity-web-port Assets/Packages/ProjectSettings)
+unity-web-port/Library/
+unity-web-port/Temp/
+unity-web-port/Obj/
+unity-web-port/Logs/
+unity-web-port/UserSettings/
+unity-web-port/Build/
+unity-web-port/Builds/
+unity-web-port/*.csproj
+unity-web-port/*.sln
+unity-web-port/.vs/
