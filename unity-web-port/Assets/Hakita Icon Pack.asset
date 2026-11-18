@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69c56725a9b1819427f55b4da6b3fff9, type: 3}
+  m_Name: Hakita Icon Pack
+  m_EditorClassIdentifier:
+  name: DEFAULT
+  genericCheatIcon: {fileID: 21300000, guid: 6ef7bc002afc4024e8a58ccb239c7515, type: 3}
+  cheatIcons:
+  - key: grid
+    sprite: {fileID: 21300000, guid: 8affc370d2618084287279e63643ec2f, type: 3}
+  - key: wall-jumps
+    sprite: {fileID: 21300000, guid: f9b5d0f9f0bb7f640b8ad85fcbe83687, type: 3}
+  - key: navmesh
+    sprite: {fileID: 21300000, guid: 5bc389442a9111b429476bcd69030942, type: 3}
+  - key: no-enemies
+    sprite: {fileID: 21300000, guid: 694cd1e80bda60e46a449159474766d9, type: 3}
+  - key: physics
+    sprite: {fileID: 21300000, guid: 0796ff6989668904bb8f258e1919855b, type: 3}
+  - key: no-weapon-cooldown
+    sprite: {fileID: 21300000, guid: a49eff1f7ea41da48b3deef8669f34e3, type: 3}
+  - key: flight
+    sprite: {fileID: 21300000, guid: 5abbf315914223745bfada735e6cfb57, type: 3}
+  - key: noclip
+    sprite: {fileID: 21300000, guid: 324772dd1e554274b83915b20155d434, type: 3}
+  - key: blind
+    sprite: {fileID: 21300000, guid: 939a799a0b998614ab8ebd6f31365f4f, type: 3}
+  - key: warning
+    sprite: {fileID: 21300000, guid: ed5f1f1326e8299439b91dce9281249b, type: 3}
+  - key: spawner-arm
+    sprite: {fileID: 21300000, guid: 2619637a4a8822a4f8e8cab033e6f045, type: 3}
+  - key: save
+    sprite: {fileID: 21300000, guid: c4325c28d0358354ba2ee80fe21a036b, type: 3}
+  - key: load
+    sprite: {fileID: 21300000, guid: b18ede0baa03d6c4fb75fdc4f62df342, type: 3}
+  - key: delete
+    sprite: {fileID: 21300000, guid: f6bac7988c0f24c429b600ee00ba1a8f, type: 3}
+  - key: quick-load
+    sprite: {fileID: 21300000, guid: 2c07876917afc7f47b6e58cd606cc089, type: 3}
+  - key: teleport
+    sprite: {fileID: 21300000, guid: 2accba2ff350b8f4ca5e55a04a7eb0a2, type: 3}
+  - key: infinite-wall-jumps
+    sprite: {fileID: 21300000, guid: f9b5d0f9f0bb7f640b8ad85fcbe83687, type: 3}
+  - key: infinite-power-ups
+    sprite: {fileID: 21300000, guid: c30dcd7c7f8a997459d7653cf34d88f5, type: 3}
+  - key: invincible-enemies
+    sprite: {fileID: 21300000, guid: 6a1cfa62c7a12134eb793230e3766eaa, type: 3}
+  - key: light
+    sprite: {fileID: 21300000, guid: d017953dd9eb8854faf4ceabd2f33687, type: 3}
+  - key: clash
+    sprite: {fileID: 21300000, guid: 04f94a7f57c39634f9833ed51c844609, type: 3}
+  - key: death
+    sprite: {fileID: 21300000, guid: 0db1d18c14171284fb956c5427fc8e4d, type: 3}
+  - key: enemy-hate-enemy
+    sprite: {fileID: 21300000, guid: f47d21caca95a634a8ce808a1d810d3e, type: 3}
+  - key: enemy-ignore-player
+    sprite: {fileID: 21300000, guid: ebeff890d19d98b4b8c3a996b059c3e4, type: 3}
+  - key: invincibility
+    sprite: {fileID: 21300000, guid: bc579e7ffa8d60048bc6c986bda8205d, type: 3}
+  genericSandboxToolIcon: {fileID: 21300000, guid: 6ef7bc002afc4024e8a58ccb239c7515, type: 3}
+  sandboxMenuIcons:
+  - key: tool-hand
+    sprite: {fileID: 21300000, guid: 53505b6771e9c084d83c9c5e661de342, type: 3}
+  - key: tool-alter
+    sprite: {fileID: 21300000, guid: c5d7390bbc26fd14bb1cb955a620a1c0, type: 3}
+  - key: block-creator-plastic
+    sprite: {fileID: 21300000, guid: 354ded2b4b59c964c994fcd69667681d, type: 3}
+  - key: block-creator-wood
+    sprite: {fileID: 21300000, guid: eef29bdf89c238d4b92e2372e71f7c59, type: 3}
+  - key: block-creator-water
+    sprite: {fileID: 21300000, guid: f4c58a295650cf948a3604b244141118, type: 3}
+  - key: block-creator-grass
+    sprite: {fileID: 21300000, guid: b477ebd028e08cf4b9a5b904663a8dde, type: 3}
+  - key: block-creator-metal
+    sprite: {fileID: 21300000, guid: e263d3487897a7c4fa1d9a8ded41e1a3, type: 3}
+  - key: block-creator-glass
+    sprite: {fileID: 21300000, guid: 846585159a42d634b9fb46644c5953c2, type: 3}
+  - key: barrier
+    sprite: {fileID: 21300000, guid: 21e29dfd0bbb1fa49957bb822f2fb37b, type: 3}
+  - key: barrel
+    sprite: {fileID: 21300000, guid: 55af8c9a0c24ad94ca28c1e7a7510823, type: 3}
+  - key: crate
+    sprite: {fileID: 21300000, guid: 025eff9139a01a5448a65b0be1ef631d, type: 3}
+  - key: explosive-barrel
+    sprite: {fileID: 21300000, guid: 0bbbbc00f02a2b44baa3d249f1121859, type: 3}
+  - key: melon
+    sprite: {fileID: 21300000, guid: 64f5dbd5aae8b5b45acc88cfb219aecb, type: 3}
+  - key: tree
+    sprite: {fileID: 21300000, guid: 9cd4deac32e59534cb1ee7d4f4d1d08d, type: 3}
+  - key: maurice
+    sprite: {fileID: 21300000, guid: b286905a8229b57428ef97b46669a4cc, type: 3}
+  - key: jump-pad
+    sprite: {fileID: 21300000, guid: 3c3740e979a06524d8563b8d531b6d18, type: 3}
+  - key: hand-delete
+    sprite: {fileID: 21300000, guid: 2b25af1ab34483f4eaba40e6956c0fe5, type: 3}
+  - key: grapple-point
+    sprite: {fileID: 21300000, guid: b70dba126d4f8ae4c9d9c2ac24d9914c, type: 3}
+  - key: grapple-point-blue
+    sprite: {fileID: 21300000, guid: 70e2e24aa2a1b0f46b96c745aeec855f, type: 3}
+  - key: checkpoint
+    sprite: {fileID: 21300000, guid: 5666857ba3db41c4bb9eb14c4152a8dc, type: 3}
+  - key: spawn-point
+    sprite: {fileID: 21300000, guid: f1ad873412d30484184a92684e5f20a5, type: 3}
+  - key: ramp
+    sprite: {fileID: 21300000, guid: 0728a1adbcb59a24e8dcd5e814b5ae3a, type: 3}
+  - key: ramp-stone
+    sprite: {fileID: 21300000, guid: dafb460a704967248b3dbc69bf1b2471, type: 3}
+  - key: block-creator-hot-sand
+    sprite: {fileID: 21300000, guid: 1a13315e8a4b1984993ae81574f31086, type: 3}
+  - key: block-creator-lava
+    sprite: {fileID: 21300000, guid: 95ce8c3733bc38f4a903d79fc3ac84b9, type: 3}
+  - key: block-creator-acid
+    sprite: {fileID: 21300000, guid: b4bece9aa7e760341b7b1deff9d28bfb, type: 3}
+  - key: block-creator-armor
+    sprite: {fileID: 21300000, guid: 7afe208f17ebe294aa729e94767e14e0, type: 3}
+  - key: grapple-point-pink
+    sprite: {fileID: 21300000, guid: c521dee18edbedd4ea5c12d79e112424, type: 3}
+  sandboxArmHoloIcons:
+  - key: alter
+    sprite: {fileID: 21300000, guid: 6ef7bc002afc4024e8a58ccb239c7515, type: 3}
+  - key: move
+    sprite: {fileID: 21300000, guid: a395d918d51f567439c8576fd2573862, type: 3}
+  - key: destroy
+    sprite: {fileID: 21300000, guid: f6bac7988c0f24c429b600ee00ba1a8f, type: 3}

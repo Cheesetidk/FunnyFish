@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e07e7aa04a3dcfacc826789b2d1e8174, type: 3}
+  m_Name: Geryon
+  m_EditorClassIdentifier:
+  identifier: ultrakill.geryon
+  spawnableObjectType: 1
+  unlockableType: 0
+  sandboxOnly: 0
+  objectName: Geryon
+  type: Supreme Demon
+  description: "An ancient demon that roams the Fraud layer, Geryon has remained vigilant and active for millenia, hunting for sinners with a grand bow it itself constructed.\n\n\nWhat at first seemed a failed experiment by an unknown force to create a single being controlled by multiple consciousnesses simultaneously, it remains a fascination as a remarkable example of behavioural acclimatization.\n\n\nDespite being completely unable to communicate with each other, Geryon's consciousnesses have learned to work together in perfect harmony thanks to their shared goal, and hunt with frightening efficiency despite their unfit body often failing them.\n\n\nAlthough only an unproven fringe theory, some have proposed that part of Geryon's incredible development may be a difference in motivation from other demons: perhaps Geryon hunts not for sport, but to free sinners from their suffering."
+  strategy: "- Geryon's multiple consciousnesses give it an incredible ability to perform many complex tasks simultaneously, allowing it to defend itself from close-range threats while still attacking, making it unwise to approach it.\n\n- Despite it functioning at all being an incredible feat, Geryon's body is unable to properly support its biological and psychological density, causing it to overheat under continued stress, leaving it wide open for a barrage of attacks.\n\n- Extracting blood from its body may seem impossible outside of its momentary lapses, but Providences in the immediate area leave behind small soul orbs which can be rationed by smart fighters for healing during the fight."
+  gameObject: {fileID: 1709254077376921, guid: 6bd34aa6a8b24aa4fa55fd5876996d42, type: 2}
+  preview: {fileID: 1709254077376921, guid: 602eb8694c8d7004b960299b7510311a, type: 2}
+  iconKey:
+  gridIcon: {fileID: 21300000, guid: 1eafdcf6a32e68c4a818ec7720cc8899, type: 3}
+  backgroundColor: {r: 0.5176471, g: 0.90588236, b: 0.50980395, a: 1}
+  enemyType: 42
+  fullEnemyComponent: 0
+  spawnableType: 0
+  armOffset: {x: 0, y: 0, z: 0}
+  armRotationOffset: {x: 0, y: 0, z: 0}
+  menuOffset: {x: 0, y: 0, z: 0}
+  menuScale: {x: 1, y: 1, z: 1}
+  spawnOffset: 0
+  isWater: 0
+  triggerOnly: 0
+  alwaysKinematic: 0
+  defaultSettings: []

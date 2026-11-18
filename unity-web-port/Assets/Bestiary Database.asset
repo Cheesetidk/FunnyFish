@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85ea43849252d389f9eb2955956cfb40, type: 3}
+  m_Name: Bestiary Database
+  m_EditorClassIdentifier:
+  enemies:
+  - {fileID: 11400000, guid: dc2c7dad3451ca1448392833d9de89ac, type: 2}
+  - {fileID: 11400000, guid: 652cd94db0f134447898a7b709c69061, type: 2}
+  - {fileID: 11400000, guid: 0fa8c3a61ecd4ec4790c36ebe1c44c12, type: 2}
+  - {fileID: 11400000, guid: d772e6f8f097b9f4ba2966f137d2e1ad, type: 2}
+  - {fileID: 11400000, guid: b9e4aeb4d8d7dea4194d3c7e706be809, type: 2}
+  - {fileID: 11400000, guid: 59d325e249d96e04882a1c841097fd8c, type: 2}
+  - {fileID: 11400000, guid: e1cf5dddd5bc1f840a391655e91d0f6d, type: 2}
+  - {fileID: 11400000, guid: 6afaccbd7dc7adb41a9dbbaf147eba81, type: 2}
+  - {fileID: 11400000, guid: 17cae5b047acd3f4ba4e1ae4a3ea3cb3, type: 2}
+  - {fileID: 11400000, guid: 03db2d45c99303d448f779891d72e800, type: 2}
+  - {fileID: 11400000, guid: f9d5adff19e361747ab3de62bc2fcb55, type: 2}
+  - {fileID: 11400000, guid: 2fd617745e6fd89409d2cf63b2520eab, type: 2}
+  - {fileID: 11400000, guid: 141084e2b3bb22c4e9b09da6231fcd20, type: 2}
+  - {fileID: 11400000, guid: 10e641d001fd42148a47b4ec8f15cc97, type: 2}
+  - {fileID: 11400000, guid: 54d9dc7256fc38d46b9e9ed9b95c069f, type: 2}
+  - {fileID: 11400000, guid: c2f0377fccbe6cc448fb174741dadb94, type: 2}
+  - {fileID: 11400000, guid: b815f59ea6296bd44987faadacb19009, type: 2}
+  - {fileID: 11400000, guid: 5979651de6fbdcf4f991d7dc0576b190, type: 2}
+  - {fileID: 11400000, guid: e1db13337830f8140ad5b1d7d7550b34, type: 2}
+  - {fileID: 11400000, guid: a7ee618a29ed9644a9893272feff14e1, type: 2}
+  - {fileID: 11400000, guid: 362c4df987142c8418bd873c6a371ee5, type: 2}
+  - {fileID: 11400000, guid: 58e741e69d5f5024b89da3ac9164f910, type: 2}
+  - {fileID: 11400000, guid: d1c15689912df3d4580a536c95c2bc73, type: 2}
+  - {fileID: 11400000, guid: d3378207e553a58469eff20a936f3a82, type: 2}
+  - {fileID: 11400000, guid: e90e34ac14bba264bac99141fa985950, type: 2}
+  - {fileID: 11400000, guid: 9fdbca394e1171e4594af778a2044b19, type: 2}
+  - {fileID: 11400000, guid: 228f957f4c59a1647a5955a1f33a7f83, type: 2}
+  - {fileID: 11400000, guid: 5d1a4129c8c4ed242ad33655368a52de, type: 2}
+  - {fileID: 11400000, guid: 8a7b02aef9edabe49ba1a495302bedfa, type: 2}
+  - {fileID: 11400000, guid: 0cf6ce59d699d8f47b44b4a891f0a2d0, type: 2}
+  - {fileID: 11400000, guid: f875432196847b242bab4717f4340beb, type: 2}
+  - {fileID: 11400000, guid: 867519c3166ec3d4f913d8e82d267c02, type: 2}
+  - {fileID: 11400000, guid: 0c5cee142e7b11745ac5117bb50197e3, type: 2}
+  - {fileID: 11400000, guid: 8413778a52a29e74c8a24c7a5fc59e0d, type: 2}
+  - {fileID: 11400000, guid: c7202f6ed00fb2e4ab4afac173895c22, type: 2}
+  - {fileID: 11400000, guid: 1524155403b56c640b03d328af914db8, type: 2}
+  - {fileID: 11400000, guid: eb2a3b09d37bfb54c8f913e030539d8d, type: 2}
+  - {fileID: 11400000, guid: cf67938cdae46ca43ba1a31735df0067, type: 2}
+  objects: []
+  sandboxTools: []
+  sandboxObjects: []
+  specialSandbox: []
+  unlockables: []
+  debug: []

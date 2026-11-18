@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7376e23f17429bdb9457b81e17178fbf, type: 3}
+  m_Name: Chomper
+  m_EditorClassIdentifier:
+  fishName: Chomper
+  worldObject: {fileID: 1709254077376921, guid: 1c35ff0ffb9ceff4abe3ba73f5208f5c, type: 2}
+  customPickup: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1fcef1d9ddd6fd24191cfecacc41ef90, type: 3}
+  blockedIcon: {fileID: 21300000, guid: 4a05cc2d3c042a04abf9e181bc019673, type: 3}
+  canBeCooked: 0
+  description: "A migratory fish. \n\nOriginates from Pennsylvania, so it prefers dark, unpleasant and damp places."
+  previewSizeMulti: 1

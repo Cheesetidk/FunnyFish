@@ -1,0 +1,197 @@
+fileFormatVersion: 2
+guid: f1d414343578c6c42ba7ba46b682a64d
+timeCreated: 1794947161
+licenseType: Free
+TextureImporter:
+  serializedVersion: 13
+  internalIDToNameTable: []
+  externalObjects: {}
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 12
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.50000006, y: 0.4978184}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 0
+  flipbookColumns: 0
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites: []
+    outline:
+    - - {x: -93.999985, y: -53.512394}
+      - {x: -120.999985, y: 5.487602}
+      - {x: -120.999985, y: 17.487602}
+      - {x: -84.999985, y: 70.4876}
+      - {x: -72.999985, y: 89.4876}
+      - {x: -29.999987, y: 117.487595}
+      - {x: 31.000015, y: 117.487595}
+      - {x: 72.000015, y: 91.4876}
+      - {x: 121.000015, y: 16.487602}
+      - {x: 121.000015, y: 1.4876022}
+      - {x: 91.000015, y: -44.512398}
+      - {x: 79.000015, y: -72.5124}
+      - {x: 37.000015, y: -117.51239}
+      - {x: -39.999985, y: -117.51239}
+    physicsShape:
+    - - {x: 70.000015, y: -69.5124}
+      - {x: 77.000015, y: -70.5124}
+      - {x: 88.000015, y: -50.512398}
+      - {x: 88.000015, y: -44.512398}
+      - {x: 83.000015, y: -26.512398}
+      - {x: 83.000015, y: -16.512398}
+      - {x: 87.000015, y: -10.512397}
+      - {x: 98.00001, y: -8.512398}
+      - {x: 106.00001, y: -6.512398}
+      - {x: 121.00001, y: 8.487602}
+      - {x: 121.00001, y: 12.487602}
+      - {x: 113.000015, y: 25.487602}
+      - {x: 103.000015, y: 40.487602}
+      - {x: 95.000015, y: 54.487602}
+      - {x: 85.000015, y: 70.4876}
+      - {x: 71.000015, y: 90.4876}
+      - {x: 60.00001, y: 97.487595}
+      - {x: 40.00001, y: 111.4876}
+      - {x: 31.000015, y: 117.487595}
+      - {x: -28.999985, y: 117.487595}
+      - {x: -53.99998, y: 101.4876}
+      - {x: -71.999985, y: 89.4876}
+      - {x: -84.999985, y: 70.4876}
+      - {x: -99.999985, y: 46.487602}
+      - {x: -112.999985, y: 25.487602}
+      - {x: -120.99998, y: 12.487602}
+      - {x: -120.99998, y: 8.487602}
+      - {x: -106.99998, y: -6.512398}
+      - {x: -82.999985, y: -11.512398}
+      - {x: -82.999985, y: -26.512398}
+      - {x: -87.999985, y: -40.512394}
+      - {x: -87.999985, y: -50.512398}
+      - {x: -77.999985, y: -70.5124}
+      - {x: -72.99998, y: -70.5124}
+      - {x: -61.999985, y: -67.51239}
+      - {x: -40.999985, y: -87.5124}
+      - {x: -40.999985, y: -91.5124}
+      - {x: -35.999985, y: -114.5124}
+      - {x: -32.999985, y: -117.51239}
+      - {x: 33.000015, y: -117.51239}
+      - {x: 36.000015, y: -115.5124}
+      - {x: 42.000015, y: -86.51239}
+      - {x: 59.00001, y: -70.5124}
+    bones: []
+    spriteID: baf7dcdfd34b436697ff64cd8fc09512
+    internalID: 0
+    vertices:
+    - {x: 241.92387, y: 134.43628}
+    - {x: 211.92387, y: 73.43628}
+    - {x: 241.92387, y: 119.43628}
+    - {x: 192.92387, y: 209.43628}
+    - {x: 199.92387, y: 45.43628}
+    - {x: 157.92387, y: 0.43628693}
+    - {x: 151.92387, y: 235.43628}
+    - {x: 90.923874, y: 235.43628}
+    - {x: 80.923874, y: 0.43628693}
+    - {x: 47.923874, y: 207.43628}
+    - {x: 35.923874, y: 188.43628}
+    - {x: 26.923874, y: 64.43628}
+    - {x: -0.0761261, y: 135.43628}
+    - {x: -0.0761261, y: 123.43628}
+    indices: 0d0000000c0000000b0000000a0000000b0000000c000000080000000b0000000a00000009000000080000000a000000070000000800000009000000050000000800000007000000060000000500000007000000030000000500000006000000040000000500000003000000010000000400000003000000000000000100000003000000020000000100000000000000
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName:
+  output:
+    textureImportInstructions:
+      compressedFormat: 0
+      uncompressedFormat: 0
+      desiredFormat: 0
+      usageMode: 0
+      colorSpace: 0
+      androidETC2FallbackFormat: 0
+      width: 0
+      height: 0
+      depth: 0
+      cubeIntermediateSize: 0
+      cubeMode: 0
+      cubeLayout: 0
+      compressionQuality: 0
+      androidETC2FallbackDownscale: 0
+      vtOnly: 0
+    sourceTextureInformation:
+      width: 0
+      height: 0
+      doesTextureContainAlpha: 0
+      sourceWasHDR: 0
+    importInspectorWarnings:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName: 76dcd55b788da3c0d0875927fbdac380
+  assetBundleVariant:
