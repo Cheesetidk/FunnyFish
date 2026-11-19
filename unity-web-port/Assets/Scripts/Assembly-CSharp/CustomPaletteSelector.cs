@@ -26,7 +26,11 @@ public class CustomPaletteSelector : MonoBehaviour
 	[SerializeField]
 	private Image previewImage;
 
+#if UNITY_WEBGL
+	private static string PalettePath => Path.Combine(GameProgressSaver.SharedPersistentRoot, "Palettes");
+#else
 	private static string PalettePath => Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Palettes");
+#endif
 
 	private static void Init()
 	{
@@ -64,6 +68,7 @@ public class CustomPaletteSelector : MonoBehaviour
 
 	private void BuildMenu()
 	{
+		Init();
 		ResetMenu();
 		buttonTemplate.gameObject.SetActive(value: false);
 		foreach (string palette in (from a in Directory.GetFiles(PalettePath, "*", SearchOption.TopDirectoryOnly)

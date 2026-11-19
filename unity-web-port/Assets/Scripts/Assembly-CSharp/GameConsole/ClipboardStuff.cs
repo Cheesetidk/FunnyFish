@@ -17,8 +17,12 @@ namespace GameConsole
 
 		public void OpenLogFile()
 		{
+#if !UNITY_WEBGL || UNITY_EDITOR
 			string text = Application.persistentDataPath + "/Player.log";
 			Application.OpenURL("file://" + text);
+#else
+			CopyToClipboard();
+#endif
 		}
 	}
 }

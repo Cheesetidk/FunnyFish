@@ -31,6 +31,6 @@ public class GameEnd : MonoBehaviour
 
 	private void EndGame()
 	{
-		Application.Quit();
+		SceneHelper.ReturnToWebLauncher();
 	}
 }

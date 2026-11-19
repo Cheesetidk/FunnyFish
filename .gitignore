@@ -29,3 +29,5 @@ unity-web-port/Builds/
 unity-web-port/*.csproj
 unity-web-port/*.sln
 unity-web-port/.vs/
+.build-workers/
+.playtest-results/

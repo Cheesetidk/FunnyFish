@@ -90,7 +90,11 @@ public class SandboxHud : MonoSingleton<SandboxHud>
 
 	public void OpenDirectory()
 	{
+#if !UNITY_WEBGL || UNITY_EDITOR
 		Application.OpenURL("file://" + SandboxSaver.SavePath);
+#else
+		Debug.Log($"[SandboxHud] WebGL saves path: {SandboxSaver.SavePath}");
+#endif
 	}
 
 	public void UpdateNewSaveInput()

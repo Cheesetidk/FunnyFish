@@ -87,7 +87,11 @@ public class CustomTextures : DirectoryTreeBrowser<FileInfo>
 
 	public static readonly string[] AllowedExtensions = new string[3] { ".png", ".jpg", ".jpeg" };
 
+#if UNITY_WEBGL
+	private string TexturesPath => Path.Combine(GameProgressSaver.SharedPersistentRoot, "CyberGrind", "Textures");
+#else
 	private string TexturesPath => Path.Combine(Directory.GetParent(Application.dataPath).FullName, "CyberGrind", "Textures");
+#endif
 
 	protected override int maxPageLength => 14;
 

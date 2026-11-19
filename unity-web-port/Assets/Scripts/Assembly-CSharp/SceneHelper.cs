@@ -738,6 +738,19 @@ public class SceneHelper : MonoSingleton<SceneHelper>
 #endif
 	}
 
+	public static void ReturnToWebLauncher()
+	{
+#if UNITY_WEBGL && !UNITY_EDITOR
+		if (MonoSingleton<PrefsManager>.Instance != null)
+		{
+			MonoSingleton<PrefsManager>.Instance.FlushNow();
+		}
+		UKWeb_NavigateSameTab("../");
+#else
+		Application.Quit();
+#endif
+	}
+
 	private static bool IsSceneInBuildSettings(string sceneName)
 	{
 		if (string.IsNullOrEmpty(sceneName))

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 
 public class AnimatedTexture : MonoBehaviour
 {
@@ -69,9 +70,29 @@ public class AnimatedTexture : MonoBehaviour
 		renderer = GetComponent<Renderer>();
 		renderer.GetPropertyBlock(block);
 		counter = 0f;
-		if (arrayTex != null && (arrayIndexTexture == null || arrayIndexTexture.width != arrayTex.width || arrayIndexTexture.height != arrayTex.height || arrayIndexTexture.format != arrayTex.format))
+		EnsureArrayIndexTexture();
+	}
+
+	private void EnsureArrayIndexTexture()
+	{
+		if (arrayTex == null)
 		{
-			arrayIndexTexture = new Texture2D(arrayTex.width, arrayTex.height, arrayTex.format, mipChain: false);
+			return;
+		}
+		if (arrayIndexTexture == null || arrayIndexTexture.width != arrayTex.width || arrayIndexTexture.height != arrayTex.height || arrayIndexTexture.graphicsFormat != arrayTex.graphicsFormat)
+		{
+			if (arrayIndexTexture != null)
+			{
+				if (Application.isPlaying)
+				{
+					Destroy(arrayIndexTexture);
+				}
+				else
+				{
+					DestroyImmediate(arrayIndexTexture);
+				}
+			}
+			arrayIndexTexture = new Texture2D(arrayTex.width, arrayTex.height, arrayTex.graphicsFormat, TextureCreationFlags.None);
 			arrayIndexTexture.filterMode = FilterMode.Point;
 		}
 	}
@@ -113,6 +134,7 @@ public class AnimatedTexture : MonoBehaviour
 			{
 				selector = 0;
 			}
+			EnsureArrayIndexTexture();
 			Graphics.CopyTexture(arrayTex, selector, arrayIndexTexture, 0);
 			block.SetTexture(texID, arrayIndexTexture);
 		}
@@ -123,7 +145,12 @@ public class AnimatedTexture : MonoBehaviour
 
 	public void AddTime(float newTime)
 	{
+		if (arrayTex == null)
+		{
+			return;
+		}
 		newTime *= (float)(arrayTex.depth - 1);
+		EnsureArrayIndexTexture();
 		Graphics.CopyTexture(arrayTex, Mathf.RoundToInt(newTime), arrayIndexTexture, 0);
 		renderer.GetPropertyBlock(block);
 		block.SetTexture(texID, arrayIndexTexture);
@@ -132,6 +159,11 @@ public class AnimatedTexture : MonoBehaviour
 
 	public void SetArraySlice(int slice)
 	{
+		if (arrayTex == null)
+		{
+			return;
+		}
+		EnsureArrayIndexTexture();
 		Graphics.CopyTexture(arrayTex, slice, arrayIndexTexture, 0);
 		renderer.GetPropertyBlock(block);
 		block.SetTexture(texID, arrayIndexTexture);

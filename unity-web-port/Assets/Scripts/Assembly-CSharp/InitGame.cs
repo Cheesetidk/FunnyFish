@@ -8,6 +8,7 @@ public class InitGame : MonoBehaviour
 	{
 		if (!hasInitialized)
 		{
+#if !UNITY_WEBGL || UNITY_EDITOR
 			int intLocal = MonoSingleton<PrefsManager>.Instance.GetIntLocal("resolutionWidth", -1);
 			int intLocal2 = MonoSingleton<PrefsManager>.Instance.GetIntLocal("resolutionHeight", -1);
 			bool boolLocal = MonoSingleton<PrefsManager>.Instance.GetBoolLocal("fullscreen");
@@ -20,6 +21,7 @@ public class InitGame : MonoBehaviour
 				Resolution currentResolution = Screen.currentResolution;
 				Screen.SetResolution(currentResolution.width, currentResolution.height, boolLocal);
 			}
+#endif
 			hasInitialized = true;
 		}
 	}

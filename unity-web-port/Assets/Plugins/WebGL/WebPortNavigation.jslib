@@ -2,14 +2,23 @@ mergeInto(LibraryManager.library, {
   UKWeb_NavigateSameTab: function (urlPtr) {
     var url = UTF8ToString(urlPtr);
     var navigated = false;
+    function prepareNav() {
+      try {
+        if (typeof window !== "undefined" && typeof window.__ultrakillPrepareNavigation === "function") {
+          window.__ultrakillPrepareNavigation();
+        }
+      } catch (e) {}
+    }
     function go() {
       if (navigated) return;
       navigated = true;
+      prepareNav();
       window.location.assign(url);
     }
+    prepareNav();
     try {
       if (typeof FS !== "undefined" && typeof FS.syncfs === "function") {
-        setTimeout(go, 400);
+        setTimeout(go, 1200);
         FS.syncfs(false, function () {
           go();
         });

@@ -80,7 +80,11 @@ public class Playlist
 	[JsonProperty]
 	private bool _shuffled = true;
 
+#if UNITY_WEBGL
+	public static DirectoryInfo directory => Directory.CreateDirectory(Path.Combine(GameProgressSaver.SharedPersistentRoot, "Preferences", "Playlists"));
+#else
 	public static DirectoryInfo directory => Directory.CreateDirectory(Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Preferences", "Playlists"));
+#endif
 
 	public static string currentPath
 	{

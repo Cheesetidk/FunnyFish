@@ -4,40 +4,41 @@
   "compression": "gzip",
   "streamingAssetsUrl": "../assets",
   "runtime": {
-    "hash": "9232812c777157a9",
-    "rawSize": 62205357,
-    "compressedSize": 15954030,
+    "hash": "52e049a8be968c40",
+    "rawSize": 62204530,
+    "compressedSize": 16680601,
     "compression": "gzip",
     "parts": [
-      "../assets/runtime-9232812c777157a9.pak.gz"
+      "../assets/runtime-52e049a8be968c40.pak.gz"
     ],
     "entries": [
       {
         "kind": "framework",
         "name": "framework.js",
-        "size": 485959,
+        "size": 486347,
         "mime": "application/javascript"
       },
       {
         "kind": "wasm",
         "name": "runtime.wasm",
-        "size": 61719398,
+        "size": 61718183,
         "mime": "application/wasm"
       }
     ]
   },
   "data": {
     "file": "prelude.data",
-    "size": 155368508,
-    "compressedSize": 125484218,
-    "hash": "d8d9a99b3e5e501c4f8c6f7d",
+    "size": 176579875,
+    "compressedSize": 136387187,
+    "hash": "314bf8851f645f22e515c37b",
     "compression": "gzip",
     "parts": [
       "prelude.data.gz.part0",
       "prelude.data.gz.part1",
       "prelude.data.gz.part2",
       "prelude.data.gz.part3",
-      "prelude.data.gz.part4"
+      "prelude.data.gz.part4",
+      "prelude.data.gz.part5"
     ]
   }
 }

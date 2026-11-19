@@ -46,7 +46,11 @@ public class CustomMusicFileBrowser : DirectoryTreeBrowser<FileInfo>
 
 	protected override int maxPageLength => 4;
 
+#if UNITY_WEBGL
+	protected override IDirectoryTree<FileInfo> baseDirectory => new FileDirectoryTree(Path.Combine(GameProgressSaver.SharedPersistentRoot, "CyberGrind", "Music"));
+#else
 	protected override IDirectoryTree<FileInfo> baseDirectory => new FileDirectoryTree(Path.Combine(Directory.GetParent(Application.dataPath).FullName, "CyberGrind", "Music"));
+#endif
 
 	protected override Action BuildLeaf(FileInfo file, int indexInPage)
 	{

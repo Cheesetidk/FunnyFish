@@ -130,7 +130,11 @@ public class CustomContentGui : MonoBehaviour
 
 	public void ShowInExplorer()
 	{
+#if !UNITY_WEBGL || UNITY_EDITOR
 		Application.OpenURL("file://" + GameProgressSaver.customMapsPath);
+#else
+		Debug.Log($"[CustomContentGui] WebGL custom maps path: {GameProgressSaver.customMapsPath}");
+#endif
 	}
 
 	public void SetLocalSortMode(int option)

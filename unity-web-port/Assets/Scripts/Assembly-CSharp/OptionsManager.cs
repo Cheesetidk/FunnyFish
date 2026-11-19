@@ -185,17 +185,27 @@ public class OptionsManager : MonoSingleton<OptionsManager>
 
 	private void Update()
 	{
+#if !UNITY_WEBGL || UNITY_EDITOR
 		if ((Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) && Input.GetKeyDown(KeyCode.Return))
 		{
 			if (!Screen.fullScreen)
 			{
-				Screen.SetResolution(Screen.resolutions.Last().width, Screen.resolutions.Last().height, fullscreen: true);
+				Resolution[] resolutions = Screen.resolutions;
+				if (resolutions != null && resolutions.Length > 0)
+				{
+					Screen.SetResolution(resolutions[resolutions.Length - 1].width, resolutions[resolutions.Length - 1].height, fullscreen: true);
+				}
+				else
+				{
+					Screen.fullScreen = true;
+				}
 			}
 			else
 			{
 				Screen.fullScreen = false;
 			}
 		}
+#endif
 		if (frozen)
 		{
 			return;
@@ -408,7 +418,7 @@ public class OptionsManager : MonoSingleton<OptionsManager>
 	{
 		if (!SceneHelper.IsPlayingCustom)
 		{
-			Application.Quit();
+			SceneHelper.ReturnToWebLauncher();
 		}
 	}
 
@@ -432,7 +442,11 @@ public class OptionsManager : MonoSingleton<OptionsManager>
 		}
 		else
 		{
+#if UNITY_WEBGL && !UNITY_EDITOR
+			SceneHelper.LoadScene(levelname);
+#else
 			SceneHelper.LoadScene("Main Menu");
+#endif
 		}
 	}
 

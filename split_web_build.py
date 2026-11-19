@@ -316,7 +316,7 @@ def main() -> None:
 
     # Compress chapter .data bundles in parallel (zlib releases the GIL)
     data_by_chapter: dict[str, dict] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, max(1, len(chapter_dirs)))) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, max(1, len(chapter_dirs)))) as pool:
         futures = [pool.submit(process_chapter_data, ch_dir, chunk_bytes, args.level, args.force) for ch_dir in chapter_dirs]
         for fut in concurrent.futures.as_completed(futures):
             ch_name, data_info = fut.result()

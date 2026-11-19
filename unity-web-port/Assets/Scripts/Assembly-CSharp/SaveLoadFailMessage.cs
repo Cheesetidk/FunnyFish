@@ -88,7 +88,7 @@ public class SaveLoadFailMessage : MonoSingleton<SaveLoadFailMessage>
 	{
 		if (!SceneHelper.IsPlayingCustom)
 		{
-			Application.Quit();
+			SceneHelper.ReturnToWebLauncher();
 		}
 	}
 
@@ -137,7 +137,7 @@ public class SaveLoadFailMessage : MonoSingleton<SaveLoadFailMessage>
 			}
 			if (Input.GetKeyDown(KeyCode.N))
 			{
-				Application.Quit();
+				SceneHelper.ReturnToWebLauncher();
 			}
 			break;
 		case SaveLoadError.TempValidation:

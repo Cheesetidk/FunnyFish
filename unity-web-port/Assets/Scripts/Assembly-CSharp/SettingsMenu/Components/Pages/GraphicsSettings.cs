@@ -120,10 +120,12 @@ namespace SettingsMenu.Components.Pages
 				}
 				break;
 			case "fullscreen":
+#if !UNITY_WEBGL || UNITY_EDITOR
 				if (value is bool fullScreen)
 				{
 					Screen.fullScreen = fullScreen;
 				}
+#endif
 				break;
 			case "vSync":
 				if (value is bool vSync)

@@ -43,9 +43,15 @@ Shader "Hidden/HeatWave_PP" {
 
             half4 frag(v2f i) : SV_Target
             {
-                float3 nCoord = float3(i.uv * _Scale, _Time.y * _Speed);
-                float2 noise = tex3D(_NoiseTex, nCoord).rg * 2.0 - 1.0;
-                float2 distortedUV = saturate(i.uv + noise * _DistortionAmount * _Opacity * 0.1);
+                // 3D_Noise is R8 (G=0); sample opposing .r pairs for unbiased subtle shimmer.
+                float2 uvScale = float2(max(_Scale * 10.0, 4.0), max(_Scale * 14.0, 6.0));
+                float t = _Time.y * max(_Speed, 0.05);
+                float nAx = tex3D(_NoiseTex, float3(i.uv * uvScale, t)).r;
+                float nBx = tex3D(_NoiseTex, float3(i.uv * uvScale + float2(0.37, 0.71), t + 0.43)).r;
+                float nAy = tex3D(_NoiseTex, float3(i.uv * uvScale + float2(0.19, 0.53), t + 0.27)).r;
+                float nBy = tex3D(_NoiseTex, float3(i.uv * uvScale + float2(0.61, 0.13), t + 0.79)).r;
+                float2 noise = float2(nAx - nBx, nAy - nBy);
+                float2 distortedUV = clamp(i.uv + noise * (_DistortionAmount * _Opacity * 0.05), 0.001, 0.999);
                 return tex2D(_MainTex, distortedUV);
             }
             ENDCG

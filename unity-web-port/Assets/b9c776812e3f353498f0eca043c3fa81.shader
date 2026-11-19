@@ -60,7 +60,7 @@ Shader "ULTRAKILL/HeatWave" {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
-                o.noiseUV = TRANSFORM_TEX(v.uv, _NoiseTex) + float2(0.0, _Time.y * 0.25);
+                o.noiseUV = TRANSFORM_TEX(v.uv, _NoiseTex);
                 o.grabPos = ComputeGrabScreenPos(o.pos);
                 o.color = v.color;
                 return o;
@@ -70,10 +70,13 @@ Shader "ULTRAKILL/HeatWave" {
             {
                 half4 mask = tex2D(_MainTex, i.uv);
                 half alpha = smoothstep(_AlphaMin, max(_AlphaMax, _AlphaMin + 0.001), mask.a) * i.color.a;
-                float2 noise = tex2D(_NoiseTex, i.noiseUV).rg * 2.0 - 1.0;
+                // Sample opposing scrolling ripples with fine tiling so distortion is zero-centered and subtle (~2-4px).
+                float2 uvA = i.noiseUV * 3.5 + float2(0.0, -_Time.y * 0.35);
+                float2 uvB = i.noiseUV * 4.5 + float2(0.37, -_Time.y * 0.55);
+                float2 noise = tex2D(_NoiseTex, uvA).rg - tex2D(_NoiseTex, uvB).rg;
                 float2 grabUV = i.grabPos.xy / max(i.grabPos.w, 1e-5);
-                grabUV += noise * _DistortionAmount * alpha;
-                half4 col = tex2D(_GrabTexture, saturate(grabUV));
+                grabUV = clamp(grabUV + noise * (_DistortionAmount * 0.08) * alpha, 0.001, 0.999);
+                half4 col = tex2D(_GrabTexture, grabUV);
                 col.a = alpha;
                 return col;
             }

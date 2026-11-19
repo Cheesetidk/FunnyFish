@@ -23,7 +23,7 @@
       --uk-red-dim: #2b0909;
       --uk-text: #ffffff;
       --uk-muted: #a6a6a6;
-      --unity-bg: #000000;
+      --unity-bg: #231F20;
     }
 
     *, *::before, *::after {
@@ -402,6 +402,19 @@
         });
       });
 
+      window.__ultrakillPrepareNavigation = function () {
+        allowPageNavigation = true;
+        exitPointerLockSafe();
+        if (navigator.keyboard && typeof navigator.keyboard.unlock === "function") {
+          try { navigator.keyboard.unlock(); } catch (_) {}
+        }
+        try {
+          if (getFullscreenElement()) {
+            sessionStorage.setItem("ultrakill_resume_fullscreen", "1");
+          }
+        } catch (_) {}
+      };
+
       function setProgress(progress, customLabel) {
         var clamped = Math.max(0, Math.min(1, Number(progress) || 0));
         var pct = Math.round(clamped * 100);
@@ -609,12 +622,22 @@
         return Boolean(target.closest("#uk-loading-overlay, #uk-error-overlay, #uk-warning-banner, a, button, input, textarea, select"));
       }
 
+      function clearResumeBanner() {
+        warningBanner.querySelectorAll('[data-uk-resume-banner="1"]').forEach(function (el) {
+          if (el.parentNode === warningBanner) warningBanner.removeChild(el);
+        });
+        if (!warningBanner.children.length) {
+          warningBanner.style.display = "none";
+        }
+      }
+
       function engageFromUserGesture(event, shouldFullscreen) {
         if (isOverlayActive() || isInteractiveShellTarget(event.target)) {
           return;
         }
         hasUserInteracted = true;
         lastGestureWasNonEsc = true;
+        clearResumeBanner();
         focusAndLockCanvas(true, shouldFullscreen);
       }
 
@@ -1027,6 +1050,84 @@
           }
         }
 
+        var activeRuntimeDir = manifest.runtime && manifest.runtime.hash ? ("shared-" + manifest.runtime.hash) : "";
+        async function pruneStaleOpfsCaches(forceAllOther) {
+          if (!chunksRoot || typeof chunksRoot.entries !== "function") return;
+          try {
+            if (!forceAllOther && navigator.storage && typeof navigator.storage.estimate === "function") {
+              var est = await navigator.storage.estimate();
+              var needed = (manifest.data ? manifest.data.size : 0) + (64 * 1024 * 1024);
+              if (est && typeof est.quota === "number" && typeof est.usage === "number" && (est.quota - est.usage) > needed) {
+                return;
+              }
+            }
+            for await (var entry of chunksRoot.entries()) {
+              var name = entry[0];
+              if (name === chapterKey || (activeRuntimeDir && name === activeRuntimeDir)) {
+                continue;
+              }
+              try {
+                await chunksRoot.removeEntry(name, { recursive: true });
+              } catch (_) {}
+            }
+          } catch (_) {}
+        }
+
+        async function readBundleFromOpfs(targetDir, metaName, entries, rawTotal, expectedHash) {
+          var mh = await targetDir.getFileHandle(metaName);
+          var mf = await mh.getFile();
+          var meta = JSON.parse(await mf.text());
+          if (!meta || meta.hash !== expectedHash || meta.size !== rawTotal) {
+            return null;
+          }
+          var hitUrls = {};
+          for (var hi = 0; hi < entries.length; hi++) {
+            var hEnt = entries[hi];
+            var fh = await targetDir.getFileHandle(hEnt.binName);
+            var f = await fh.getFile();
+            if (!f || f.size !== hEnt.size) {
+              return null;
+            }
+            var hu = URL.createObjectURL(f.slice(0, f.size, hEnt.mime));
+            blobUrls.push(hu);
+            hitUrls[hEnt.kind] = hu;
+          }
+          return hitUrls;
+        }
+
+        async function streamBundleParts(parts, compression, entries, rawTotal, statusTag, writeFn) {
+          var streamReader = openPartsStream(parts, "DOWNLOADING " + statusTag, compression).getReader();
+          var entryIdx = 0;
+          var entryWritten = 0;
+          var totalUnpacked = 0;
+          while (true) {
+            var step = await streamReader.read();
+            if (step.done) break;
+            var buf = step.value;
+            if (!buf || !buf.byteLength) continue;
+            var offset = 0;
+            while (offset < buf.byteLength) {
+              while (entryIdx < entries.length && entries[entryIdx].size && entryWritten >= entries[entryIdx].size) {
+                entryIdx++;
+                entryWritten = 0;
+              }
+              if (entryIdx >= entries.length) {
+                throw new Error("Unexpected trailing bytes unpacking " + statusTag);
+              }
+              var cap = entries[entryIdx].size ? (entries[entryIdx].size - entryWritten) : (buf.byteLength - offset);
+              var take = Math.min(cap, buf.byteLength - offset);
+              var slice = buf.subarray(offset, offset + take);
+              await writeFn(entryIdx, slice);
+              entryWritten += take;
+              totalUnpacked += take;
+              offset += take;
+            }
+          }
+          if (rawTotal && totalUnpacked !== rawTotal) {
+            throw new Error("Unpacked " + statusTag + " size mismatch: got " + totalUnpacked + ", expected " + rawTotal);
+          }
+        }
+
         // Shared unpacker for both single files (data) and multi-entry bundles (runtime).
         async function resolveBundle(cacheKey, parts, compression, entries, rawTotal, expectedHash, targetDir, statusTag) {
           if (!Array.isArray(parts) || !parts.length || !Array.isArray(entries) || !entries.length) {
@@ -1037,114 +1138,33 @@
           // 1. Check OPFS cache hit across all entries
           if (targetDir) {
             try {
-              var mh = await targetDir.getFileHandle(metaName);
-              var mf = await mh.getFile();
-              var meta = JSON.parse(await mf.text());
-              if (meta && meta.hash === expectedHash && meta.size === rawTotal) {
-                var hitUrls = {};
-                var allOk = true;
-                for (var hi = 0; hi < entries.length; hi++) {
-                  var hEnt = entries[hi];
-                  var fh = await targetDir.getFileHandle(hEnt.binName);
-                  var f = await fh.getFile();
-                  if (!f || f.size !== hEnt.size) {
-                    allOk = false;
-                    break;
-                  }
-                  var hu = URL.createObjectURL(f.slice(0, f.size, hEnt.mime));
-                  blobUrls.push(hu);
-                  hitUrls[hEnt.kind] = hu;
-                }
-                if (allOk) {
-                  reportBytes(transferSize({ compressedSize: expectedHash ? (rawTotal && manifest[cacheKey] && manifest[cacheKey].compressedSize) : 0, size: rawTotal }, "size"), "LOADING " + statusTag + " FROM OPFS CACHE...");
-                  window.__ultrakillWebStatus.opfsCache[cacheKey] = "hit";
-                  return hitUrls;
-                }
+              var hitUrls = await readBundleFromOpfs(targetDir, metaName, entries, rawTotal, expectedHash);
+              if (hitUrls) {
+                reportBytes(transferSize({ compressedSize: expectedHash ? (rawTotal && manifest[cacheKey] && manifest[cacheKey].compressedSize) : 0, size: rawTotal }, "size"), "LOADING " + statusTag + " FROM OPFS CACHE...");
+                window.__ultrakillWebStatus.opfsCache[cacheKey] = "hit";
+                return hitUrls;
               }
             } catch (_) {}
           }
 
-          // 2. Fetch, decompress, and write into per-entry OPFS files (or memory fallback)
-          var writables = [];
-          var writeHandles = [];
-          var memChunks = [];
-          var useOpfs = Boolean(targetDir);
+          // 2. Prune stale chapter caches if OPFS space is tight before streaming
+          await pruneStaleOpfsCaches(false);
 
-          if (useOpfs) {
+          async function tryStreamToOpfs() {
+            var writables = [];
+            var writeHandles = [];
             try {
               for (var wi = 0; wi < entries.length; wi++) {
                 var wh = await targetDir.getFileHandle(entries[wi].binName, { create: true });
                 if (typeof wh.createWritable !== "function") {
-                  useOpfs = false;
-                  break;
+                  throw new Error("OPFS createWritable unavailable");
                 }
                 writeHandles.push(wh);
                 writables.push(await wh.createWritable());
               }
-            } catch (_) {
-              useOpfs = false;
-            }
-            if (!useOpfs) {
-              for (var ai = 0; ai < writables.length; ai++) {
-                try { await writables[ai].abort(); } catch (_) {}
-              }
-              writables = [];
-              writeHandles = [];
-            }
-          }
-          if (!useOpfs) {
-            for (var mi = 0; mi < entries.length; mi++) memChunks.push([]);
-          }
-
-          var streamReader = openPartsStream(parts, "DOWNLOADING " + statusTag, compression).getReader();
-          var entryIdx = 0;
-          var entryWritten = 0;
-          var totalUnpacked = 0;
-
-          try {
-            while (true) {
-              var step = await streamReader.read();
-              if (step.done) break;
-              var buf = step.value;
-              if (!buf || !buf.byteLength) continue;
-              var offset = 0;
-              while (offset < buf.byteLength) {
-                while (entryIdx < entries.length && entries[entryIdx].size && entryWritten >= entries[entryIdx].size) {
-                  entryIdx++;
-                  entryWritten = 0;
-                }
-                if (entryIdx >= entries.length) {
-                  throw new Error("Unexpected trailing bytes unpacking " + cacheKey);
-                }
-                var cap = entries[entryIdx].size ? (entries[entryIdx].size - entryWritten) : (buf.byteLength - offset);
-                var take = Math.min(cap, buf.byteLength - offset);
-                var slice = buf.subarray(offset, offset + take);
-                if (useOpfs) {
-                  await writables[entryIdx].write(slice);
-                } else {
-                  memChunks[entryIdx].push(slice.slice());
-                }
-                entryWritten += take;
-                totalUnpacked += take;
-                offset += take;
-              }
-            }
-          } catch (err) {
-            for (var bi = 0; bi < writables.length; bi++) {
-              try { await writables[bi].abort(); } catch (_) {}
-            }
-            throw err;
-          }
-
-          if (rawTotal && totalUnpacked !== rawTotal) {
-            for (var ci = 0; ci < writables.length; ci++) {
-              try { await writables[ci].abort(); } catch (_) {}
-            }
-            throw new Error("Unpacked " + cacheKey + " size mismatch: got " + totalUnpacked + ", expected " + rawTotal);
-          }
-
-          if (useOpfs) {
-            try {
+              await streamBundleParts(parts, compression, entries, rawTotal, statusTag, function (ei, slice) {
+                return writables[ei].write(slice);
+              });
               for (var ki = 0; ki < writables.length; ki++) {
                 await writables[ki].close();
               }
@@ -1161,13 +1181,39 @@
               }
               window.__ultrakillWebStatus.opfsCache[cacheKey] = "stored";
               return opfsUrls;
-            } catch (_) {}
+            } catch (err) {
+              for (var ai = 0; ai < writables.length; ai++) {
+                try { await writables[ai].abort(); } catch (_) {}
+              }
+              try { await targetDir.removeEntry(metaName); } catch (_) {}
+              for (var di = 0; di < entries.length; di++) {
+                try { await targetDir.removeEntry(entries[di].binName); } catch (_) {}
+              }
+              throw err;
+            }
           }
 
+          if (targetDir) {
+            try {
+              return await tryStreamToOpfs();
+            } catch (_) {
+              await pruneStaleOpfsCaches(true);
+              try {
+                return await tryStreamToOpfs();
+              } catch (_) {}
+            }
+          }
+
+          // 3. Clean memory fallback (only runs when OPFS cannot hold the bundle)
+          var memChunks = entries.map(function () { return []; });
+          await streamBundleParts(parts, compression, entries, rawTotal, statusTag, function (ei, slice) {
+            memChunks[ei].push(slice.slice());
+          });
           window.__ultrakillWebStatus.opfsCache[cacheKey] = "memory";
           var fallbackUrls = {};
           for (var fi = 0; fi < entries.length; fi++) {
             var fb = new Blob(memChunks[fi], { type: entries[fi].mime });
+            memChunks[fi] = null;
             var fu = URL.createObjectURL(fb);
             blobUrls.push(fu);
             fallbackUrls[entries[fi].kind] = fu;
@@ -1228,6 +1274,16 @@
             loadingOverlay.style.display = "none";
           }, 320);
           focusAndLockCanvas(false);
+          try {
+            if (sessionStorage.getItem("ultrakill_resume_fullscreen") === "1") {
+              sessionStorage.removeItem("ultrakill_resume_fullscreen");
+              if (!getFullscreenElement()) {
+                unityShowBanner("Click anywhere on the game to resume fullscreen & mouse lock.", "warning");
+                var lastItem = warningBanner.lastElementChild;
+                if (lastItem) lastItem.setAttribute("data-uk-resume-banner", "1");
+              }
+            }
+          } catch (_) {}
         })
         .catch(function (message) {
           showFatalError(message);
