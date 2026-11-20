@@ -585,9 +585,65 @@
         } catch (_) {}
       }
 
+      function syncCanvasBackingSize(dispatchResizeIfChanged) {
+        if (!window.unityInstance || !canvas) {
+          return false;
+        }
+        if (canvas.style.width && canvas.style.width !== "100%") {
+          canvas.style.removeProperty("width");
+        }
+        if (canvas.style.height && canvas.style.height !== "100%") {
+          canvas.style.removeProperty("height");
+        }
+        var rect = canvas.getBoundingClientRect();
+        if (!rect || rect.width <= 0 || rect.height <= 0) {
+          return false;
+        }
+        var dpr = window.devicePixelRatio || 1;
+        var targetW = Math.max(1, Math.round(rect.width * dpr));
+        var targetH = Math.max(1, Math.round(rect.height * dpr));
+        if (Math.abs(canvas.width - targetW) > 1 || Math.abs(canvas.height - targetH) > 1) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          if (dispatchResizeIfChanged) {
+            try { window.dispatchEvent(new Event("resize")); } catch (_) {}
+          }
+          return true;
+        }
+        return false;
+      }
+
+      var canvasSyncRafId = 0;
+      var cursorSyncTimerId = 0;
+      function scheduleCanvasSyncBurst(durationMs) {
+        if (canvasSyncRafId) {
+          cancelAnimationFrame(canvasSyncRafId);
+          canvasSyncRafId = 0;
+        }
+        var deadline = performance.now() + (durationMs || 600);
+        if (typeof queueMicrotask === "function") {
+          queueMicrotask(function () { syncCanvasBackingSize(true); });
+        } else {
+          Promise.resolve().then(function () { syncCanvasBackingSize(true); });
+        }
+        function step() {
+          syncCanvasBackingSize(true);
+          if (performance.now() < deadline) {
+            canvasSyncRafId = requestAnimationFrame(step);
+          } else {
+            canvasSyncRafId = 0;
+          }
+        }
+        canvasSyncRafId = requestAnimationFrame(step);
+      }
+
       function releaseCaptureOnEscape() {
         lastGestureWasNonEsc = false;
         captureEngaged = false;
+        if (cursorSyncTimerId) {
+          clearTimeout(cursorSyncTimerId);
+          cursorSyncTimerId = 0;
+        }
         exitPointerLockSafe();
         unlockKeyboardSafe();
         exitFullscreenSafe();
@@ -608,48 +664,46 @@
         }
         fullscreenRequestPending = true;
         var clearPending = function () { fullscreenRequestPending = false; };
-        setTimeout(clearPending, 1000);
+        var fallbackTimer = setTimeout(clearPending, 1000);
+        function finishSuccess() {
+          clearTimeout(fallbackTimer);
+          clearPending();
+          syncCaptureStatus();
+          scheduleCanvasSyncBurst(600);
+          if (captureEngaged) {
+            lockKeyboardSafe();
+            if (lastGestureWasNonEsc && webSettings.lockPointerOnInput && !isOverlayActive()) {
+              requestPointerLockSafe();
+            }
+          }
+        }
+        function finishFailure() {
+          clearTimeout(fallbackTimer);
+          clearPending();
+          syncCaptureStatus();
+          if (captureEngaged && lastGestureWasNonEsc && webSettings.lockPointerOnInput && !isOverlayActive()) {
+            requestPointerLockSafe();
+          }
+        }
+        function handleFsPromise(fsResult) {
+          if (fsResult && typeof fsResult.then === "function") {
+            fsResult.then(finishSuccess).catch(finishFailure);
+          } else {
+            clearTimeout(fallbackTimer);
+            clearPending();
+            scheduleCanvasSyncBurst(600);
+          }
+        }
         try {
           var fsResult = target.requestFullscreen
             ? target.requestFullscreen({ navigationUI: "hide" })
             : reqFs.call(target);
-          if (fsResult && typeof fsResult.then === "function") {
-            fsResult.then(function () {
-              clearPending();
-              syncCaptureStatus();
-              if (captureEngaged) {
-                lockKeyboardSafe();
-                if (lastGestureWasNonEsc) {
-                  requestPointerLockSafe();
-                }
-              }
-            }).catch(function () {
-              clearPending();
-            });
-          } else {
-            clearPending();
-          }
+          handleFsPromise(fsResult);
         } catch (_) {
           try {
-            var fallbackResult = reqFs.call(target);
-            if (fallbackResult && typeof fallbackResult.then === "function") {
-              fallbackResult.then(function () {
-                clearPending();
-                syncCaptureStatus();
-                if (captureEngaged) {
-                  lockKeyboardSafe();
-                  if (lastGestureWasNonEsc) {
-                    requestPointerLockSafe();
-                  }
-                }
-              }).catch(function () {
-                clearPending();
-              });
-            } else {
-              clearPending();
-            }
+            handleFsPromise(reqFs.call(target));
           } catch (_) {
-            clearPending();
+            finishFailure();
           }
         }
       }
@@ -663,10 +717,10 @@
         if (captureEngaged && getFullscreenElement() && !window.__ultrakillWebStatus.keyboardLocked) {
           lockKeyboardSafe();
         }
-        if (requestFs && webSettings.autoFullscreen && !isOverlayActive()) {
+        if (requestFs && webSettings.autoFullscreen && !isOverlayActive() && !getFullscreenElement()) {
           requestFullscreenSafe();
         }
-        if (requestLock && webSettings.lockPointerOnInput && !isOverlayActive()) {
+        if (requestLock && webSettings.lockPointerOnInput && !isOverlayActive() && !fullscreenRequestPending) {
           requestPointerLockSafe();
         }
         syncCaptureStatus();
@@ -816,6 +870,7 @@
 
       function handleFullscreenChange() {
         syncCaptureStatus();
+        scheduleCanvasSyncBurst(600);
         if (getFullscreenElement()) {
           if (captureEngaged) {
             lockKeyboardSafe();
@@ -850,6 +905,20 @@
       document.addEventListener("mozpointerlockchange", handlePointerLockChange);
       document.addEventListener("webkitpointerlockchange", handlePointerLockChange);
 
+      window.addEventListener("resize", function () {
+        scheduleCanvasSyncBurst(250);
+      });
+
+      if (typeof ResizeObserver === "function") {
+        var canvasResizeObserver = new ResizeObserver(function () {
+          syncCanvasBackingSize(false);
+        });
+        canvasResizeObserver.observe(canvas);
+        if (container) {
+          canvasResizeObserver.observe(container);
+        }
+      }
+
       if (typeof MutationObserver === "function") {
         var lastObservedCursor = canvas.style.cursor || "";
         var cursorObserver = new MutationObserver(function () {
@@ -858,9 +927,25 @@
             return;
           }
           lastObservedCursor = cur;
+          if (cursorSyncTimerId) {
+            clearTimeout(cursorSyncTimerId);
+            cursorSyncTimerId = 0;
+          }
           if (cur === "none") {
             if (lastGestureWasNonEsc && webSettings.lockPointerOnInput && !isOverlayActive()) {
-              requestPointerLockSafe();
+              if (getFullscreenElement() || !webSettings.autoFullscreen) {
+                if (!fullscreenRequestPending) {
+                  requestPointerLockSafe();
+                }
+              } else {
+                // Let pending click handler request fullscreen first before engaging pointer lock.
+                cursorSyncTimerId = setTimeout(function () {
+                  cursorSyncTimerId = 0;
+                  if (isGameplayCursorHidden() && lastGestureWasNonEsc && webSettings.lockPointerOnInput && !isOverlayActive() && !fullscreenRequestPending) {
+                    requestPointerLockSafe();
+                  }
+                }, 0);
+              }
             }
           } else if (cur) {
             exitPointerLockSafe();
