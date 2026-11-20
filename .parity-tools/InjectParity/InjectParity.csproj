@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>InjectParity</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <MonoCecilPath>C:\Program Files\Unity\Hub\Editor\2022.3.60f1\Editor\Data\il2cpp\build\deploy\Mono.Cecil.dll</MonoCecilPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(MonoCecilPath)" />
+  </ItemGroup>
+</Project>

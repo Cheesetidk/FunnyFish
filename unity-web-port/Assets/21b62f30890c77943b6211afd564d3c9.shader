@@ -25,12 +25,13 @@ Shader "Hidden/ULTRAKILL/ULTRAKILL-Stationary" {
 			ZWrite On
 
 			CGPROGRAM
-			#pragma target 3.0
+			#pragma target 3.5
 			#pragma vertex vert
 			#pragma fragment frag
 
 			#pragma multi_compile _ FOG_LINEAR FOG_EXP2
 			#pragma multi_compile_local _ RAIN
+			#pragma multi_compile_local _ WEBGL_TEX_LIGHTS
 			#pragma shader_feature_local _ NO_COMPUTE
 
 			#include "UnityCG.cginc"
@@ -55,6 +56,12 @@ Shader "Hidden/ULTRAKILL/ULTRAKILL-Stationary" {
 			float4 _PortalLightColors[16];
 			float4 _PortalLightAttens[16];
 			float4 _PortalLightPlanes[16];
+
+			#ifdef WEBGL_TEX_LIGHTS
+			sampler2D _GlobalLightIndicesTex;
+			sampler2D _GlobalLightDataTex;
+			float4 _GlobalLightParams;
+			#endif
 
 			#ifdef RAIN
 			fixed4 _RainDarkening;
@@ -130,9 +137,58 @@ Shader "Hidden/ULTRAKILL/ULTRAKILL-Stationary" {
 				o.blendAtlasRect = v.blendAtlasRect;
 				o.color = v.color;
 
-				// Lighting: WebGL2 / NO_COMPUTE uses Unity's ShadeVertexLightsFull + Portal Lights
-				// (StaticSceneOptimizer keeps meshes on enviro/outdoor layers when compute is unavailable)
+				// Lighting: evaluate Unity dynamic/ambient lights via ShadeVertexLightsFull, then add
+				// baked StaticSceneOptimizer lights from WebGL2 Texture2D LUTs (no 8-light eviction,
+				// and globalLights already have baked layers 6 & 7 masked out so nothing double-counts).
 				float3 vLight = ShadeVertexLightsFull(v.vertex, safeNormal, 8, true);
+				#if defined(WEBGL_TEX_LIGHTS) && (defined(SHADER_API_GLES3) || defined(SHADER_API_WEBGL) || SHADER_TARGET >= 35)
+				if (_GlobalLightParams.w > 0.5 && _GlobalLightParams.z > 0.5)
+				{
+					uint packed = asuint(v.lightData);
+					uint lightStart = packed & 0xFFFFu;
+					uint lightCount = min(packed >> 16u, 32u);
+					uint idxW = max((uint)_GlobalLightParams.x, 1u);
+					float invW = 1.0 / (float)idxW;
+					float invH = 1.0 / max(_GlobalLightParams.y, 1.0);
+					float invLC = 1.0 / max(_GlobalLightParams.z, 1.0);
+					for (uint li = 0u; li < lightCount; li++)
+					{
+						uint idxPos = lightStart + li;
+						uint row = idxPos / idxW;
+						uint col = idxPos - row * idxW;
+						float idxU = ((float)col + 0.5) * invW;
+						float idxV = ((float)row + 0.5) * invH;
+						float lightIdx = tex2Dlod(_GlobalLightIndicesTex, float4(idxU, idxV, 0.0, 0.0)).r;
+						float lightV = (lightIdx + 0.5) * invLC;
+						float4 posAttX = tex2Dlod(_GlobalLightDataTex, float4(0.5 / 3.0, lightV, 0.0, 0.0));
+						float4 dirAttY = tex2Dlod(_GlobalLightDataTex, float4(1.5 / 3.0, lightV, 0.0, 0.0));
+						float4 colRng  = tex2Dlod(_GlobalLightDataTex, float4(2.5 / 3.0, lightV, 0.0, 0.0));
+						if (colRng.r < -100.0) continue;
+						float range = colRng.w;
+						if (range <= 0.0001)
+						{
+							float ndotl = max(0.0, dot(worldN, posAttX.xyz));
+							vLight += colRng.rgb * ndotl;
+						}
+						else
+						{
+							float3 toLight = posAttX.xyz - worldPos;
+							float d2 = max(dot(toLight, toLight), 0.000001);
+							float r2 = range * range;
+							float3 dirL = toLight * rsqrt(d2);
+							float atten = 1.0 / (1.0 + 25.0 * d2 / r2);
+							if (posAttX.w > -0.99)
+							{
+								float rho = max(0.0, dot(dirL, dirAttY.xyz));
+								float spotAtt = saturate((rho - posAttX.w) * dirAttY.w);
+								atten *= spotAtt;
+							}
+							float ndotl = max(0.0, dot(worldN, dirL));
+							vLight += colRng.rgb * (ndotl * atten);
+						}
+					}
+				}
+				#endif
 
 				if (_PortalLightCount > 0.5) {
 					int plCount = min((int)(_PortalLightCount + 0.5), 16);
@@ -215,8 +271,13 @@ Shader "Hidden/ULTRAKILL/ULTRAKILL-Stationary" {
 					float t = _Time.y * _RainSpeed;
 					float2 dropUV = rainPos.xz * (_RainScale * 0.25) + sin(rainPos.xz * _WarpDetail + t) * 0.02;
 					float2 trailUV = float2(rainPos.x + rainPos.z, rainPos.y) * (_RainScale * 0.2) + float2(0.0, t * 0.6);
-					fixed drops = tex2D(_RainDrops, dropUV + float2(0.0, t * 0.15)).r * saturate(worldN.y);
-					fixed trails = tex2D(_RainTrails, trailUV).r * (1.0 - abs(worldN.y));
+					fixed4 dropSamp = tex2D(_RainDrops, dropUV + float2(0.0, t * 0.05));
+					float dropTime = frac(t * 0.8 + dropSamp.r);
+					float dropRing = saturate(1.0 - abs((1.0 - dropSamp.g) - dropTime) * 14.0) * (1.0 - dropTime) * smoothstep(0.05, 0.2, dropSamp.g);
+					fixed drops = dropRing * saturate(worldN.y) * 0.35;
+					fixed4 trailSamp = tex2D(_RainTrails, trailUV);
+					float trailPhase = frac(trailSamp.g - t * 0.7);
+					fixed trails = smoothstep(0.75, 1.0, trailPhase) * trailSamp.a * (1.0 - abs(worldN.y)) * 0.25;
 					litColor += _RainColor.rgb * ((drops + trails) * _RaindropsIntensity * ceilMask);
 				}
 				#endif

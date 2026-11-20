@@ -69,6 +69,9 @@ public class PostProcessV2_Handler : MonoSingleton<PostProcessV2_Handler>
 	[HideInInspector]
 	public RenderTexture reusableBufferB;
 
+	[HideInInspector]
+	public RenderTexture reusableDepthDummy;
+
 	public RenderTexture depthBuffer;
 
 	public RenderTexture viewNormal;
@@ -407,6 +410,12 @@ public class PostProcessV2_Handler : MonoSingleton<PostProcessV2_Handler>
 				antiAliasing = 1,
 				filterMode = FilterMode.Point
 			};
+			reusableDepthDummy = new RenderTexture(width, height, 16, RenderTextureFormat.Depth)
+			{
+				name = "Reusable Depth Dummy",
+				antiAliasing = 1,
+				filterMode = FilterMode.Point
+			};
 			viewNormal = new RenderTexture(width, height, 0, RenderTextureFormat.RGB565)
 			{
 				name = "View Normal",
@@ -454,6 +463,7 @@ public class PostProcessV2_Handler : MonoSingleton<PostProcessV2_Handler>
 		TryDestroyTexture(mainTex);
 		TryDestroyTexture(reusableBufferA);
 		TryDestroyTexture(reusableBufferB);
+		TryDestroyTexture(reusableDepthDummy);
 		TryDestroyTexture(depthBuffer);
 		TryDestroyTexture(viewNormal);
 	}
@@ -470,12 +480,13 @@ public class PostProcessV2_Handler : MonoSingleton<PostProcessV2_Handler>
 		heatCB.SetGlobalTexture("_Stencil", depthBuffer, RenderTextureSubElement.Stencil);
 		heatCB.CopyTexture(mainTex, reusableBufferB);
 		heatCB.Blit(reusableBufferB, mainTex, heatWaveMat, 0);
+		heatCB.SetGlobalTexture("_Stencil", Texture2D.blackTexture);
 		mainCam.AddCommandBuffer(CameraEvent.AfterForwardAlpha, heatCB);
 	}
 
 	public void SetupOutlines(bool forceOnePixelOutline = false)
 	{
-		Shader.SetGlobalTexture("_OutlineTex", reusableBufferA);
+		Shader.SetGlobalTexture("_OutlineTex", Texture2D.blackTexture);
 		distance = MonoSingleton<PrefsManager>.Instance.GetInt("outlineThickness");
 		if (mainCam == null)
 		{
@@ -513,6 +524,7 @@ public class PostProcessV2_Handler : MonoSingleton<PostProcessV2_Handler>
 			outlineCB.SetGlobalVector("_ResolutionDiff", vector2);
 			if (!forceOnePixelOutline && distance > 1 && num > 1f && oman.simplifyEnemies)
 			{
+				outlineCB.SetGlobalTexture("_OutlineTex", Texture2D.blackTexture);
 				distance = Mathf.Min(distance, 16);
 				outlineCB.Blit(reusableBufferA, reusableBufferB, outlineMat, 0);
 				float num2 = 8f;
@@ -530,7 +542,9 @@ public class PostProcessV2_Handler : MonoSingleton<PostProcessV2_Handler>
 				}
 				outlineCB.SetGlobalFloat("_OutlineDistance", distance);
 				outlineCB.SetGlobalFloat("_TestDistance", num2);
+				outlineCB.SetGlobalTexture("_OutlineTex", reusableBufferA);
 				outlineCB.Blit(reusableBufferB, mainTex, outlineMat, 2);
+				outlineCB.SetGlobalTexture("_OutlineTex", Texture2D.blackTexture);
 				outlineCB.SetRenderTarget(reusableBufferB);
 				outlineCB.ClearRenderTarget(clearDepth: false, clearColor: true, Color.black);
 			}
@@ -539,6 +553,7 @@ public class PostProcessV2_Handler : MonoSingleton<PostProcessV2_Handler>
 				outlineCB.SetRenderTarget(mainTex);
 				outlineCB.SetGlobalTexture("_OutlineTex", reusableBufferA);
 				outlineCB.Blit(reusableBufferA, mainTex, outlineMat, 3);
+				outlineCB.SetGlobalTexture("_OutlineTex", Texture2D.blackTexture);
 			}
 			mainCam.AddCommandBuffer(CameraEvent.AfterEverything, outlineCB);
 		}
@@ -607,10 +622,10 @@ public class PostProcessV2_Handler : MonoSingleton<PostProcessV2_Handler>
 				bloodOilCB.SetGlobalTexture("_DepthBuffer", depthBuffer);
 				bloodOilCB.SetGlobalInteger("_FixOblique", 0);
 				bloodOilCB.SetGlobalTexture("_WorldNormal", viewNormal.colorBuffer);
-				bloodOilCB.SetGlobalTexture("_BloodstainTex", reusableBufferB.colorBuffer);
-				bloodOilCB.SetGlobalTexture("_OilStainTex", reusableBufferB.colorBuffer);
+				bloodOilCB.SetGlobalTexture("_BloodstainTex", Texture2D.blackTexture);
+				bloodOilCB.SetGlobalTexture("_OilStainTex", Texture2D.blackTexture);
 				bloodOilCB.SetGlobalVector("_ZBufferParams_NonOblique", ZBufferParams(mainCam));
-				bloodOilCB.SetRenderTarget(reusableBufferB.colorBuffer);
+				bloodOilCB.SetRenderTarget(reusableBufferB.colorBuffer, reusableDepthDummy.depthBuffer);
 				bloodOilCB.ClearRenderTarget(clearDepth: false, clearColor: true, Color.clear);
 				if (bloodsplatterManager.usedComputeShadersAtStart)
 				{
@@ -620,16 +635,23 @@ public class PostProcessV2_Handler : MonoSingleton<PostProcessV2_Handler>
 				{
 					bloodOilCB.DrawMesh(bloodsplatterManager.totalStainMesh, Matrix4x4.identity, bloodsplatterManager.stainMat);
 				}
-				bloodOilCB.SetRenderTarget(mainTex.colorBuffer);
+				bloodOilCB.SetGlobalTexture("_BloodstainTex", reusableBufferB.colorBuffer);
+				bloodOilCB.SetRenderTarget(mainTex.colorBuffer, depthBuffer.depthBuffer);
 				bloodOilCB.DrawProcedural(identityMatrix, bloodsplatterManager.bloodCompositeMaterial, 1, MeshTopology.Triangles, 3, 1);
 				if (usedComputeShadersAtStart)
 				{
-					bloodOilCB.SetRenderTarget(reusableBufferB.colorBuffer);
+					bloodOilCB.SetGlobalTexture("_OilStainTex", Texture2D.blackTexture);
+					bloodOilCB.SetRenderTarget(reusableBufferB.colorBuffer, reusableDepthDummy.depthBuffer);
 					bloodOilCB.ClearRenderTarget(clearDepth: false, clearColor: true, new Color(1f, 1f, 1f, 0f));
 					bloodOilCB.DrawMeshInstancedIndirect(stainVoxelManager.gasStainMesh, 0, stainVoxelManager.gasStainMat, 0, stainVoxelManager.argsBuffer, 0, null);
-					bloodOilCB.SetRenderTarget(mainTex.colorBuffer);
+					bloodOilCB.SetGlobalTexture("_OilStainTex", reusableBufferB.colorBuffer);
+					bloodOilCB.SetRenderTarget(mainTex.colorBuffer, depthBuffer.depthBuffer);
 					bloodOilCB.DrawProcedural(identityMatrix, stainVoxelManager.gasolineCompositeMaterial, 1, MeshTopology.Triangles, 3, 1);
 				}
+				bloodOilCB.SetGlobalTexture("_DepthBuffer", Texture2D.blackTexture);
+				bloodOilCB.SetGlobalTexture("_WorldNormal", Texture2D.blackTexture);
+				bloodOilCB.SetGlobalTexture("_BloodstainTex", Texture2D.blackTexture);
+				bloodOilCB.SetGlobalTexture("_OilStainTex", Texture2D.blackTexture);
 			}
 			if (MonoSingleton<PortalManagerV2>.Instance == null)
 			{

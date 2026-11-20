@@ -328,14 +328,35 @@
         fullscreen: false,
         pointerLocked: false,
         keyboardLocked: false,
+        keyCapture: false,
         opfsCache: { data: "none", wasm: "none" },
         errors: []
       };
+      (function setupParityApi() {
+        var waiters = [];
+        window.__ultrakillParityOnResult = function (json) {
+          var parsed = null;
+          try { parsed = JSON.parse(json); } catch (_) { parsed = { ok: false, error: json }; }
+          var next = waiters.shift();
+          if (next) next(parsed);
+        };
+        window.__ultrakillParityExec = function (reqObj) {
+          return new Promise(function (resolve, reject) {
+            if (!window.unityInstance) {
+              reject(new Error("Unity instance not ready"));
+              return;
+            }
+            waiters.push(resolve);
+            window.unityInstance.SendMessage("__ParityBridge", "ExecuteJson", JSON.stringify(reqObj || { action: "state" }));
+          });
+        };
+      })();
 
       var container = document.querySelector("#unity-container");
       var hasUserInteracted = false;
       var allowPageNavigation = false;
       var lastGestureWasNonEsc = false;
+      var captureEngaged = false;
       var fullscreenRequestPending = false;
 
       function loadWebSettings() {
@@ -470,6 +491,7 @@
       function syncCaptureStatus() {
         window.__ultrakillWebStatus.fullscreen = Boolean(getFullscreenElement());
         window.__ultrakillWebStatus.pointerLocked = getPointerLockElement() === canvas;
+        window.__ultrakillWebStatus.keyCapture = Boolean(captureEngaged);
       }
 
       // Lock gameplay + Ctrl+W/R/etc. keys without trapping Tab/Alt/Meta (Alt+Tab, Ctrl+Tab, Ctrl+Shift+Tab).
@@ -543,6 +565,35 @@
         }
       }
 
+      function exitFullscreenSafe() {
+        fullscreenRequestPending = false;
+        if (!getFullscreenElement()) {
+          return;
+        }
+        var exitFs = document.exitFullscreen ||
+          document.webkitExitFullscreen ||
+          document.mozCancelFullScreen ||
+          document.msExitFullscreen;
+        if (typeof exitFs !== "function") {
+          return;
+        }
+        try {
+          var exitResult = exitFs.call(document);
+          if (exitResult && typeof exitResult.then === "function") {
+            exitResult.then(syncCaptureStatus).catch(syncCaptureStatus);
+          }
+        } catch (_) {}
+      }
+
+      function releaseCaptureOnEscape() {
+        lastGestureWasNonEsc = false;
+        captureEngaged = false;
+        exitPointerLockSafe();
+        unlockKeyboardSafe();
+        exitFullscreenSafe();
+        syncCaptureStatus();
+      }
+
       function requestFullscreenSafe() {
         if (getFullscreenElement() || fullscreenRequestPending) {
           return;
@@ -566,9 +617,11 @@
             fsResult.then(function () {
               clearPending();
               syncCaptureStatus();
-              lockKeyboardSafe();
-              if (lastGestureWasNonEsc) {
-                requestPointerLockSafe();
+              if (captureEngaged) {
+                lockKeyboardSafe();
+                if (lastGestureWasNonEsc) {
+                  requestPointerLockSafe();
+                }
               }
             }).catch(function () {
               clearPending();
@@ -583,9 +636,11 @@
               fallbackResult.then(function () {
                 clearPending();
                 syncCaptureStatus();
-                lockKeyboardSafe();
-                if (lastGestureWasNonEsc) {
-                  requestPointerLockSafe();
+                if (captureEngaged) {
+                  lockKeyboardSafe();
+                  if (lastGestureWasNonEsc) {
+                    requestPointerLockSafe();
+                  }
                 }
               }).catch(function () {
                 clearPending();
@@ -605,12 +660,16 @@
         } catch (_) {
           try { canvas.focus(); } catch (_) {}
         }
+        if (captureEngaged && getFullscreenElement() && !window.__ultrakillWebStatus.keyboardLocked) {
+          lockKeyboardSafe();
+        }
         if (requestFs && webSettings.autoFullscreen && !isOverlayActive()) {
           requestFullscreenSafe();
         }
         if (requestLock && webSettings.lockPointerOnInput && !isOverlayActive()) {
           requestPointerLockSafe();
         }
+        syncCaptureStatus();
       }
 
       window.__ultrakillFocusCanvas = focusAndLockCanvas;
@@ -637,6 +696,7 @@
         }
         hasUserInteracted = true;
         lastGestureWasNonEsc = true;
+        captureEngaged = true;
         clearResumeBanner();
         focusAndLockCanvas(true, shouldFullscreen);
       }
@@ -654,6 +714,21 @@
         var code = event.code;
         return key === "Alt" || key === "Meta" || key === "OS" ||
           code === "AltLeft" || code === "AltRight" || code === "MetaLeft" || code === "MetaRight";
+      }
+
+      function isBrowserOrSystemShortcut(event) {
+        if (isSystemSwitchShortcut(event) || isModifierOnlyAltOrMeta(event)) {
+          return true;
+        }
+        if (event.ctrlKey || event.metaKey || event.altKey) {
+          return true;
+        }
+        var key = event.key;
+        var code = event.code;
+        if (key === "Tab" || code === "Tab" || event.keyCode === 9 || key === "ContextMenu") {
+          return true;
+        }
+        return /^F([1-9]|1[0-2])$/.test(key || "");
       }
 
       function shouldPreventBrowserKeyDefault(event) {
@@ -687,11 +762,12 @@
       }
 
       canvas.addEventListener("pointerdown", function (event) {
-        engageFromUserGesture(event, true);
+        // When clicking a visible UI button (e.g. Resume), reinstate capture without resizing fullscreen until click finishes.
+        engageFromUserGesture(event, isGameplayCursorHidden());
       });
 
       canvas.addEventListener("pointerup", function (event) {
-        engageFromUserGesture(event, true);
+        engageFromUserGesture(event, isGameplayCursorHidden());
       });
 
       canvas.addEventListener("click", function (event) {
@@ -703,8 +779,8 @@
       });
 
       function forwardOrBypassSystemSwitch(event) {
-        if (isSystemSwitchShortcut(event)) {
-          // Block Unity's own capture/bubble key listener from calling preventDefault() on Alt+Tab / Ctrl+Tab / Ctrl+Shift+Tab.
+        if (isSystemSwitchShortcut(event) || (!captureEngaged && isBrowserOrSystemShortcut(event))) {
+          // Block Unity's own capture/bubble key listener from calling preventDefault() on system switches or when Escape revoked capture.
           event.stopImmediatePropagation();
           return true;
         }
@@ -726,15 +802,14 @@
         }
         var isEscape = event.key === "Escape" || event.code === "Escape" || event.keyCode === 27;
         if (isEscape) {
-          lastGestureWasNonEsc = false;
           if (!event.repeat) {
-            exitPointerLockSafe();
+            releaseCaptureOnEscape();
           }
           return;
         }
 
         hasUserInteracted = true;
-        if (webSettings.ctrlWSafeCapture && shouldPreventBrowserKeyDefault(event)) {
+        if (captureEngaged && webSettings.ctrlWSafeCapture && shouldPreventBrowserKeyDefault(event)) {
           event.preventDefault();
         }
       }, true);
@@ -742,12 +817,27 @@
       function handleFullscreenChange() {
         syncCaptureStatus();
         if (getFullscreenElement()) {
-          lockKeyboardSafe();
-          if (lastGestureWasNonEsc && webSettings.lockPointerOnInput && !isOverlayActive()) {
-            requestPointerLockSafe();
+          if (captureEngaged) {
+            lockKeyboardSafe();
+            if (lastGestureWasNonEsc && webSettings.lockPointerOnInput && !isOverlayActive()) {
+              requestPointerLockSafe();
+            }
           }
         } else {
           unlockKeyboardSafe();
+          captureEngaged = false;
+          lastGestureWasNonEsc = false;
+          syncCaptureStatus();
+        }
+      }
+
+      function handlePointerLockChange() {
+        syncCaptureStatus();
+        if (getPointerLockElement() !== canvas && isGameplayCursorHidden() && !getFullscreenElement()) {
+          captureEngaged = false;
+          lastGestureWasNonEsc = false;
+          unlockKeyboardSafe();
+          syncCaptureStatus();
         }
       }
 
@@ -756,9 +846,9 @@
       document.addEventListener("mozfullscreenchange", handleFullscreenChange);
       document.addEventListener("MSFullscreenChange", handleFullscreenChange);
 
-      document.addEventListener("pointerlockchange", syncCaptureStatus);
-      document.addEventListener("mozpointerlockchange", syncCaptureStatus);
-      document.addEventListener("webkitpointerlockchange", syncCaptureStatus);
+      document.addEventListener("pointerlockchange", handlePointerLockChange);
+      document.addEventListener("mozpointerlockchange", handlePointerLockChange);
+      document.addEventListener("webkitpointerlockchange", handlePointerLockChange);
 
       if (typeof MutationObserver === "function") {
         var lastObservedCursor = canvas.style.cursor || "";
@@ -779,8 +869,14 @@
         cursorObserver.observe(canvas, { attributes: true, attributeFilter: ["style"] });
       }
 
+      window.addEventListener("blur", function () {
+        unlockKeyboardSafe();
+        exitPointerLockSafe();
+        syncCaptureStatus();
+      });
+
       window.addEventListener("focus", function () {
-        if (getFullscreenElement()) {
+        if (captureEngaged && getFullscreenElement()) {
           lockKeyboardSafe();
         }
       });

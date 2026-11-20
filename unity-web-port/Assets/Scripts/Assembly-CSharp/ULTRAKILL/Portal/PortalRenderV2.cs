@@ -918,9 +918,9 @@ namespace ULTRAKILL.Portal
 					bloodOilCB.name = "Portal Blood and Oil";
 				}
 				bloodOilCB.Clear();
-				bloodOilCB.SetGlobalTexture("_WorldNormal", pph.viewNormal.colorBuffer);
-				bloodOilCB.SetGlobalTexture("_BloodstainTex", pph.reusableBufferB.colorBuffer);
-				bloodOilCB.SetGlobalTexture("_OilStainTex", pph.reusableBufferB.colorBuffer);
+				bloodOilCB.SetGlobalTexture("_WorldNormal", Texture2D.blackTexture);
+				bloodOilCB.SetGlobalTexture("_BloodstainTex", Texture2D.blackTexture);
+				bloodOilCB.SetGlobalTexture("_OilStainTex", Texture2D.blackTexture);
 				Graphics.ExecuteCommandBuffer(bloodOilCB);
 			}
 			if (mainPortalDraw == null)
@@ -987,11 +987,11 @@ namespace ULTRAKILL.Portal
 			RenderTargetIdentifier renderTargetIdentifier = portalCompositeOcclusionDataIdentifiers[0];
 			cb.SetRenderTarget(renderTargetIdentifier);
 			cb.ClearRenderTarget(clearDepth: false, clearColor: true, Color.clear);
-			cb.SetGlobalTexture(portalDepthID, instance.depthBuffer.depthBuffer);
-			cb.SetGlobalTexture(portalOcclusionDataID, portalOcclusionDataIdentifier);
+			cb.SetGlobalTexture(portalDepthID, Texture2D.blackTexture);
+			cb.SetGlobalTexture(portalOcclusionDataID, Texture2D.blackTexture);
 			cb.SetGlobalTexture(portalCompositeColorID, portalCompositeIdentifiers[0]);
 			cb.SetGlobalTexture(portalCompositeOutlineDatahID, portalCompositeIdentifiers[1]);
-			cb.SetGlobalTexture(portalCompositeOcclusionDataID, renderTargetIdentifier);
+			cb.SetGlobalTexture(portalCompositeOcclusionDataID, Texture2D.blackTexture);
 			int length = prepassPortals.Length;
 			PrepassData* unsafeReadOnlyPtr = prepassPortals.GetUnsafeReadOnlyPtr();
 			OnscreenPortalData* unsafeReadOnlyPtr2 = onscreenPortalData.GetUnsafeReadOnlyPtr();
@@ -1065,6 +1065,9 @@ namespace ULTRAKILL.Portal
 					cb.ClearRenderTarget(clearDepth: true, clearColor: false, Color.clear);
 				}
 			}
+			cb.SetGlobalTexture(portalDepthID, instance.depthBuffer.depthBuffer);
+			cb.SetGlobalTexture(portalOcclusionDataID, portalOcclusionDataIdentifier);
+			cb.SetGlobalTexture(portalCompositeOcclusionDataID, renderTargetIdentifier);
 #if !UNITY_WEBGL
 			if (doOcclusionPass)
 			{
@@ -1259,8 +1262,10 @@ namespace ULTRAKILL.Portal
 					bloodOilCB.SetGlobalMatrix("_InvProjection_Oblique", portalCam.projectionMatrix.inverse);
 					bloodOilCB.SetGlobalMatrix("_InverseView", portalCam.cameraToWorldMatrix);
 					bloodOilCB.SetGlobalTexture("_DepthBuffer", instance3.depthBuffer);
+					bloodOilCB.SetGlobalTexture("_BloodstainTex", Texture2D.blackTexture);
+					bloodOilCB.SetGlobalTexture("_OilStainTex", Texture2D.blackTexture);
 					bloodOilCB.SetGlobalInteger("_FixOblique", 1);
-					bloodOilCB.SetRenderTarget(pph.reusableBufferB.colorBuffer);
+					bloodOilCB.SetRenderTarget(pph.reusableBufferB.colorBuffer, pph.reusableDepthDummy.depthBuffer);
 					bloodOilCB.ClearRenderTarget(clearDepth: false, clearColor: true, Color.clear);
 					bloodOilCB.SetViewProjectionMatrices(portalCam.worldToCameraMatrix, portalCam.projectionMatrix);
 					if (instance.usedComputeShadersAtStart)
@@ -1271,7 +1276,8 @@ namespace ULTRAKILL.Portal
 					{
 						bloodOilCB.DrawMesh(instance.totalStainMesh, identity, instance.stainMat);
 					}
-					bloodOilCB.SetRenderTarget(instance3.mainTex.colorBuffer);
+					bloodOilCB.SetGlobalTexture("_BloodstainTex", pph.reusableBufferB.colorBuffer);
+					bloodOilCB.SetRenderTarget(instance3.mainTex.colorBuffer, instance3.depthBuffer.depthBuffer);
 					if (nativePortal.renderData.mirror)
 					{
 						bloodOilCB.SetViewProjectionMatrices(renderData.enterViewMatrix, defaultProjectionMatrixMirrored);
@@ -1281,14 +1287,16 @@ namespace ULTRAKILL.Portal
 						bloodOilCB.SetViewProjectionMatrices(renderData.enterViewMatrix, mainCam.projectionMatrix);
 					}
 					bloodOilCB.DrawMesh(totalPortalMesh, identity, instance.bloodCompositeMaterial, handleIndex + 1, 0);
-					bloodOilCB.SetRenderTarget(pph.reusableBufferB.colorBuffer);
+					bloodOilCB.SetGlobalTexture("_OilStainTex", Texture2D.blackTexture);
+					bloodOilCB.SetRenderTarget(pph.reusableBufferB.colorBuffer, pph.reusableDepthDummy.depthBuffer);
 					bloodOilCB.ClearRenderTarget(clearDepth: false, clearColor: true, new Color(1f, 1f, 1f, 0f));
 					bloodOilCB.SetViewProjectionMatrices(portalCam.worldToCameraMatrix, portalCam.projectionMatrix);
 					if (instance.usedComputeShadersAtStart)
 					{
 						bloodOilCB.DrawMeshInstancedIndirect(instance2.gasStainMesh, 0, instance2.gasStainMat, 0, instance2.argsBuffer, 0, null);
 					}
-					bloodOilCB.SetRenderTarget(instance3.mainTex.colorBuffer);
+					bloodOilCB.SetGlobalTexture("_OilStainTex", pph.reusableBufferB.colorBuffer);
+					bloodOilCB.SetRenderTarget(instance3.mainTex.colorBuffer, instance3.depthBuffer.depthBuffer);
 					if (nativePortal.renderData.mirror)
 					{
 						bloodOilCB.SetViewProjectionMatrices(renderData.enterViewMatrix, defaultProjectionMatrixMirrored);
@@ -1298,6 +1306,10 @@ namespace ULTRAKILL.Portal
 						bloodOilCB.SetViewProjectionMatrices(renderData.enterViewMatrix, mainCam.projectionMatrix);
 					}
 					bloodOilCB.DrawMesh(totalPortalMesh, identity, instance2.gasolineCompositeMaterial, handleIndex + 1, 0);
+					bloodOilCB.SetGlobalTexture("_DepthBuffer", Texture2D.blackTexture);
+					bloodOilCB.SetGlobalTexture("_WorldNormal", Texture2D.blackTexture);
+					bloodOilCB.SetGlobalTexture("_BloodstainTex", Texture2D.blackTexture);
+					bloodOilCB.SetGlobalTexture("_OilStainTex", Texture2D.blackTexture);
 					portalCam.AddCommandBuffer(CameraEvent.BeforeForwardAlpha, bloodOilCB);
 					portalCam.cullingMask = renderData.cullingMask;
 					Material skybox = RenderSettings.skybox;
@@ -1315,6 +1327,9 @@ namespace ULTRAKILL.Portal
 					{
 						instance3.RenderLimboSkyboxes(portalCam);
 					}
+					Shader.SetGlobalTexture("_PortalColor", Texture2D.blackTexture);
+					Shader.SetGlobalTexture("_PortalOutlineData", Texture2D.blackTexture);
+					Shader.SetGlobalTexture(portalDepthID, Texture2D.blackTexture);
 					portalCam.Render();
 					RenderSettings.skybox = skybox;
 					RenderSettings.fog = defaultFogData.useFog == 1;
@@ -1362,6 +1377,8 @@ namespace ULTRAKILL.Portal
 						cb.DrawMesh(totalPortalMesh, identity, portalCompositeMaterial, handleIndex + 1, 6);
 					}
 					Graphics.ExecuteCommandBuffer(cb);
+					Shader.SetGlobalTexture("_PortalColor", Texture2D.blackTexture);
+					Shader.SetGlobalTexture("_PortalOutlineData", Texture2D.blackTexture);
 					Shader.SetGlobalFloat(InMirroredSpaceID, 0f);
 					portalObject.TryStoreTexture(renderData.onscreenIndex, ref defaultProjectionMatrix, ref renderData.enterViewMatrix, portalCompositeColor, nativePortal.handle.side);
 				}

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>ParityAgent</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <LangVersion>latest</LangVersion>
+    <UkManaged>C:\Users\Kamran Oliver\Documents\ULTRAKILL\ULTRAKILL\ULTRAKILL_Data\Managed</UkManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\unity-web-port\Assets\Scripts\Assembly-CSharp\ParityBridge.cs" Link="ParityBridge.cs" />
+    <Reference Include="$(UkManaged)\mscorlib.dll" />
+    <Reference Include="$(UkManaged)\netstandard.dll" />
+    <Reference Include="$(UkManaged)\System.dll" />
+    <Reference Include="$(UkManaged)\System.Core.dll" />
+    <Reference Include="$(UkManaged)\Assembly-CSharp.dll" />
+    <Reference Include="$(UkManaged)\UnityEngine.dll" />
+    <Reference Include="$(UkManaged)\UnityEngine.CoreModule.dll" />
+    <Reference Include="$(UkManaged)\UnityEngine.PhysicsModule.dll" />
+    <Reference Include="$(UkManaged)\UnityEngine.JSONSerializeModule.dll" />
+    <Reference Include="$(UkManaged)\UnityEngine.AudioModule.dll" />
+    <Reference Include="$(UkManaged)\UnityEngine.UI.dll" />
+    <Reference Include="$(UkManaged)\Unity.TextMeshPro.dll" />
+    <Reference Include="$(UkManaged)\Newtonsoft.Json.dll" />
+  </ItemGroup>
+</Project>

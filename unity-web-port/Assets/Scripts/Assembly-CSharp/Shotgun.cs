@@ -154,7 +154,9 @@ public class Shotgun : MonoBehaviour
 	private void Awake()
 	{
 		chargeSlider = GetComponentInChildren<Slider>();
-		sliderFill = chargeSlider.GetComponentInChildren<Image>();
+		sliderFill = (chargeSlider != null && chargeSlider.fillRect != null)
+			? chargeSlider.fillRect.GetComponent<Image>()
+			: chargeSlider.GetComponentInChildren<Image>();
 	}
 
 	private void Start()

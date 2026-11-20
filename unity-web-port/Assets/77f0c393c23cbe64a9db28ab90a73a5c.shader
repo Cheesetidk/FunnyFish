@@ -427,6 +427,9 @@ Shader "ULTRAKILL/Master" {
 
 			#ifdef LIMBO_WALLS
 			sampler2D _GlitchTex;
+			sampler2D _LimboSky;
+			float _LimboSkyWidth;
+			float _LimboSkyHeight;
 			float _ChromaticAberration;
 			float _GlitchBlockStrength;
 			float _GlitchBlockColor;
@@ -458,7 +461,7 @@ Shader "ULTRAKILL/Master" {
 				fixed3 vertexLight : TEXCOORD4;
 				float3 localPos : TEXCOORD5;
 				UNITY_FOG_COORDS(6)
-				#if defined(DISTANCE_FADE) || defined(LIMBO_WATER_FADE)
+				#if defined(DISTANCE_FADE) || defined(LIMBO_WATER_FADE) || defined(LIMBO_WALLS)
 				float4 screenPos : TEXCOORD7;
 				#endif
 			};
@@ -585,7 +588,7 @@ Shader "ULTRAKILL/Master" {
 				#ifdef LIMBO_WALLS
 				texWarp = saturate(max(texWarp, _TextureWarpingOverride));
 				#endif
-				float affineW = lerp(1.0, max(clipPos.w, 0.001), texWarp);
+				float affineW = lerp(1.0, clamp(clipPos.w, 0.35, 64.0), texWarp);
 
 				float2 scroll = _ScrollSpeed.xy * _Time.y + _ScrollOffset.xy;
 				float2 mainUV = TRANSFORM_TEX(v.texcoord, _MainTex) + scroll;
@@ -636,7 +639,7 @@ Shader "ULTRAKILL/Master" {
 
 				UNITY_TRANSFER_FOG(o, clipPos);
 
-				#if defined(DISTANCE_FADE) || defined(LIMBO_WATER_FADE)
+				#if defined(DISTANCE_FADE) || defined(LIMBO_WATER_FADE) || defined(LIMBO_WALLS)
 				o.screenPos = ComputeScreenPos(clipPos);
 				#endif
 
@@ -675,19 +678,31 @@ Shader "ULTRAKILL/Master" {
 					burnEdgeGlow = lerp(fixed3(1.0, 0.25, 0.0), fixed3(1.0, 0.95, 0.6), edge) * (edge * 3.0);
 				}
 
-				// 3. Limbo Walls glitch UVs & block overlay
+				// 3. Limbo Walls skybox screen projection, glitch UVs & block overlay
 				fixed3 limboGlitchColor = fixed3(0, 0, 0);
+				fixed3 limboSkyColor = fixed3(1, 1, 1);
 				#ifdef LIMBO_WALLS
+				float2 skyUV = saturate(i.screenPos.xy / max(i.screenPos.w, 0.0001));
+				if (_LimboSkyWidth > 0.5 && _LimboSkyHeight > 0.5) {
+					limboSkyColor = tex2D(_LimboSky, skyUV).rgb;
+				}
 				if (_GlitchMode > 0.5) {
 					float blockScale = (_GlitchMode > 1.5) ? 6.0 : 18.0;
 					float2 blockUV = floor(mainUV * blockScale) / blockScale + floor(_Time.y * 12.0) * 0.17;
 					float gNoise = tex2D(_GlitchTex, blockUV).r;
 					float trig = step(1.0 - saturate(_GlitchBlockStrength), gNoise);
 					float2 caShift = float2(_ChromaticAberration * 0.004 * trig, 0.0);
-					fixed rCh = tex2D(_MainTex, mainUV + caShift).r;
-					fixed gCh = tex2D(_MainTex, mainUV).g;
-					fixed bCh = tex2D(_MainTex, mainUV - caShift).b;
-					limboGlitchColor = fixed3(rCh, gCh, bCh) * (_GlitchBlockColor * trig);
+					if (_LimboSkyWidth > 0.5 && _LimboSkyHeight > 0.5) {
+						fixed rCh = tex2D(_LimboSky, saturate(skyUV + caShift)).r;
+						fixed gCh = tex2D(_LimboSky, skyUV).g;
+						fixed bCh = tex2D(_LimboSky, saturate(skyUV - caShift)).b;
+						limboSkyColor = fixed3(rCh, gCh, bCh);
+					} else {
+						fixed rCh = tex2D(_MainTex, mainUV + caShift).r;
+						fixed gCh = tex2D(_MainTex, mainUV).g;
+						fixed bCh = tex2D(_MainTex, mainUV - caShift).b;
+						limboGlitchColor = fixed3(rCh, gCh, bCh) * (_GlitchBlockColor * trig);
+					}
 					mainUV.x += (gNoise - 0.5) * _GlitchBlockStrength * trig * 0.25;
 				}
 				#endif
@@ -695,6 +710,9 @@ Shader "ULTRAKILL/Master" {
 				// 4. Albedo + Vertex Colors / Vertex Blending / Custom Colors
 				fixed4 mainSample = tex2D(_MainTex, mainUV);
 				fixed4 albedo = mainSample * _Color;
+				#ifdef LIMBO_WALLS
+				albedo.rgb *= limboSkyColor;
+				#endif
 				fixed3 lightContribution = i.vertexLight;
 
 				#ifdef CUSTOM_COLORS
@@ -791,8 +809,13 @@ Shader "ULTRAKILL/Master" {
 					float t = _Time.y * _RainSpeed;
 					float2 dropUV = rainPos.xz * (_RainScale * 0.25) + sin(rainPos.xz * _WarpDetail + t) * 0.02;
 					float2 trailUV = float2(rainPos.x + rainPos.z, rainPos.y) * (_RainScale * 0.2) + float2(0.0, t * 0.6);
-					fixed drops = tex2D(_RainDrops, dropUV + float2(0.0, t * 0.15)).r * saturate(worldN.y);
-					fixed trails = tex2D(_RainTrails, trailUV).r * (1.0 - abs(worldN.y));
+					fixed4 dropSamp = tex2D(_RainDrops, dropUV + float2(0.0, t * 0.05));
+					float dropTime = frac(t * 0.8 + dropSamp.r);
+					float dropRing = saturate(1.0 - abs((1.0 - dropSamp.g) - dropTime) * 14.0) * (1.0 - dropTime) * smoothstep(0.05, 0.2, dropSamp.g);
+					fixed drops = dropRing * saturate(worldN.y) * 0.35;
+					fixed4 trailSamp = tex2D(_RainTrails, trailUV);
+					float trailPhase = frac(trailSamp.g - t * 0.7);
+					fixed trails = smoothstep(0.75, 1.0, trailPhase) * trailSamp.a * (1.0 - abs(worldN.y)) * 0.25;
 					litColor += _RainColor.rgb * ((drops + trails) * _RaindropsIntensity * ceilMask);
 				}
 				#endif
@@ -909,7 +932,7 @@ Shader "ULTRAKILL/Master" {
 				{
 					fixed3 baseEmissive = (_UseAlbedoAsEmissive > 0.5) ? albedo.rgb : tex2D(_EmissiveTex, emissiveUV).rgb;
 					baseEmissive = ApplySaturation(baseEmissive, _EmissiveSaturation);
-					float intensity = _EmissiveIntensity;
+					float intensity = max(_EmissiveIntensity, 0.0);
 					if (_FakeHDR > 0.5) {
 						intensity *= (1.0 + _HDRBoost);
 					}

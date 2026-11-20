@@ -144,7 +144,7 @@ Material:
       TRANSMISSION: 0
       VERTEX_BLENDING: 0
       VERTEX_DISPLACEMENT: 0
-      _BlendMode: 3
+      _BlendMode: 2
       _BlendOp: 0
       _BlendOp1: 4
       _BlessedFalloff: 1
@@ -159,11 +159,11 @@ Material:
       _Cutoff: 0.5
       _DepthOffset: 1
       _DetailNormalMapScale: 1
-      _DstBlend: 1
+      _DstBlend: 10
       _DstBlend1: 1
       _EmissiveFogEnd: 99999
       _EmissiveFogStart: 99999
-      _EmissiveIntensity: 0.25
+      _EmissiveIntensity: 0.12
       _EmissiveMask: 0
       _EmissivePosition: 5
       _EmissiveReplaces: 0
@@ -268,7 +268,7 @@ Material:
       _BlendColor: {r: 1, g: 1, b: 1, a: 1}
       _CausticColor: {r: 1, g: 1, b: 1, a: 1}
       _CausticsDirection: {r: 0, g: 1, b: 0, a: 0}
-      _Color: {r: 1, g: 1, b: 1, a: 0.7490196}
+      _Color: {r: 0.92, g: 0.72, b: 0.14, a: 0.88}
       _CustomColor1: {r: 1, g: 1, b: 1, a: 1}
       _CustomColor2: {r: 1, g: 1, b: 1, a: 1}
       _CustomColor3: {r: 1, g: 1, b: 1, a: 1}

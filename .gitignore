@@ -31,3 +31,9 @@ unity-web-port/*.sln
 unity-web-port/.vs/
 .build-workers/
 .playtest-results/
+.parity-native/
+.parity-results/
+.parity-tools/*/bin/
+.parity-tools/*/obj/
+__pycache__/
+*.pyc

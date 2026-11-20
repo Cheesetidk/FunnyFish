@@ -165,9 +165,9 @@ Shader "psx/vertexlit/vertexlit-customcolors-railgun" {
 				float fresnelCC = pow(1.0 - saturate(dot(worldNCC, viewDirCC)), _HighlightFalloff);
 				float3 colRgb = baseAlbedo * i.color.rgb + cubeCC * _HighlightStrength * fresnelCC * idMask;
 				fixed4 col = fixed4(colRgb, tex.a * i.color.a);
-				float rgMask = (tex.a < 0.99) ? tex.a : saturate(_EmissivePosition / 5.0);
-				float rgLevel = saturate(_EmissivePosition / 5.0);
-				col.rgb += _EmissiveColor.rgb * (_EmissiveIntensity * rgMask * rgLevel);
+				float rgLevel = (_EmissivePosition > 0.001) ? saturate(_EmissivePosition / 5.0) : 1.0;
+				float rgMask = (tex.a < 0.99) ? tex.a : rgLevel;
+				col.rgb += _EmissiveColor.rgb * (max(_EmissiveIntensity, 0.0) * rgMask * rgLevel);
 				#if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
 				col.rgb = lerp(unity_FogColor.rgb, col.rgb, i.fogFactor);
 				#endif

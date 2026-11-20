@@ -128,10 +128,11 @@ public class LimboSkybox : MonoBehaviour
 				fakeCam.cullingMask = playerCam.cullingMask;
 				fakeCam.fieldOfView = playerCam.fieldOfView;
 				fakeCam.targetTexture = skybox;
+				Shader.SetGlobalTexture("_LimboSky", Texture2D.blackTexture);
+				fakeCam.Render();
 				Shader.SetGlobalTexture("_LimboSky", skybox);
 				Shader.SetGlobalFloat("_LimboSkyWidth", lastWidth);
 				Shader.SetGlobalFloat("_LimboSkyHeight", lastHeight);
-				fakeCam.Render();
 			}
 		}
 	}

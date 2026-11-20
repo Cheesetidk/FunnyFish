@@ -225,7 +225,7 @@ public class Railcannon : MonoBehaviour
 				}
 				else
 				{
-					float value2 = (newIntensity - (float)i) % 1f;
+					float value2 = Mathf.Max(0f, (newIntensity - (float)i) % 1f);
 					propBlock.SetFloat(EmissiveIntensityID, value2);
 				}
 			}

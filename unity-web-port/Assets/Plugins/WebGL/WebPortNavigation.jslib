@@ -26,5 +26,13 @@ mergeInto(LibraryManager.library, {
       }
     } catch (e) {}
     go();
+  },
+  UKWeb_ParityResult: function (jsonPtr) {
+    var json = UTF8ToString(jsonPtr);
+    try {
+      if (typeof window !== "undefined" && typeof window.__ultrakillParityOnResult === "function") {
+        window.__ultrakillParityOnResult(json);
+      }
+    } catch (e) {}
   }
 });

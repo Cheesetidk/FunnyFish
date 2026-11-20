@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
 public class AnimatedTexture : MonoBehaviour
 {
+	private static readonly Dictionary<Texture2DArray, Texture2D[]> s_SliceCache = new Dictionary<Texture2DArray, Texture2D[]>();
 	[SerializeField]
 	private bool randomFrame;
 
@@ -94,6 +96,7 @@ public class AnimatedTexture : MonoBehaviour
 			}
 			arrayIndexTexture = new Texture2D(arrayTex.width, arrayTex.height, arrayTex.graphicsFormat, TextureCreationFlags.None);
 			arrayIndexTexture.filterMode = FilterMode.Point;
+			arrayIndexTexture.wrapMode = arrayTex.wrapMode;
 		}
 	}
 
@@ -103,6 +106,10 @@ public class AnimatedTexture : MonoBehaviour
 		{
 			if (randomFrame)
 			{
+				if (arrayTex == null || arrayTex.depth <= 0)
+				{
+					return;
+				}
 				SetArraySlice(Random.Range(0, arrayTex.depth));
 			}
 			else
@@ -111,6 +118,36 @@ public class AnimatedTexture : MonoBehaviour
 			}
 			counter = 0f;
 		}
+	}
+
+	private Texture2D ResolveSliceTexture(int slice)
+	{
+		if (arrayTex == null || arrayTex.depth <= 0)
+		{
+			return null;
+		}
+		int clamped = Mathf.Clamp(slice, 0, arrayTex.depth - 1);
+		if (Application.isPlaying && arrayTex.isReadable)
+		{
+			if (!s_SliceCache.TryGetValue(arrayTex, out Texture2D[] slices) || slices == null || slices.Length != arrayTex.depth)
+			{
+				slices = new Texture2D[arrayTex.depth];
+				for (int i = 0; i < arrayTex.depth; i++)
+				{
+					Texture2D tex = new Texture2D(arrayTex.width, arrayTex.height, TextureFormat.RGBA32, false);
+					tex.filterMode = arrayTex.filterMode;
+					tex.wrapMode = arrayTex.wrapMode;
+					tex.SetPixels32(arrayTex.GetPixels32(i));
+					tex.Apply(false, true);
+					slices[i] = tex;
+				}
+				s_SliceCache[arrayTex] = slices;
+			}
+			return slices[clamped];
+		}
+		EnsureArrayIndexTexture();
+		Graphics.CopyTexture(arrayTex, clamped, 0, arrayIndexTexture, 0, 0);
+		return arrayIndexTexture;
 	}
 
 	private void SetTexture()
@@ -129,14 +166,13 @@ public class AnimatedTexture : MonoBehaviour
 			if (arrayTex == null)
 			{
 				Debug.Log("MISMIDMSIMFSIMFISMDS " + base.gameObject.name, base.gameObject);
+				return;
 			}
 			if (selector >= arrayTex.depth)
 			{
 				selector = 0;
 			}
-			EnsureArrayIndexTexture();
-			Graphics.CopyTexture(arrayTex, selector, arrayIndexTexture, 0);
-			block.SetTexture(texID, arrayIndexTexture);
+			block.SetTexture(texID, ResolveSliceTexture(selector));
 		}
 		renderer.SetPropertyBlock(block);
 		selector++;
@@ -150,10 +186,9 @@ public class AnimatedTexture : MonoBehaviour
 			return;
 		}
 		newTime *= (float)(arrayTex.depth - 1);
-		EnsureArrayIndexTexture();
-		Graphics.CopyTexture(arrayTex, Mathf.RoundToInt(newTime), arrayIndexTexture, 0);
+		int srcSlice = Mathf.Clamp(Mathf.RoundToInt(newTime), 0, arrayTex.depth - 1);
 		renderer.GetPropertyBlock(block);
-		block.SetTexture(texID, arrayIndexTexture);
+		block.SetTexture(texID, ResolveSliceTexture(srcSlice));
 		renderer.SetPropertyBlock(block);
 	}
 
@@ -163,10 +198,8 @@ public class AnimatedTexture : MonoBehaviour
 		{
 			return;
 		}
-		EnsureArrayIndexTexture();
-		Graphics.CopyTexture(arrayTex, slice, arrayIndexTexture, 0);
 		renderer.GetPropertyBlock(block);
-		block.SetTexture(texID, arrayIndexTexture);
+		block.SetTexture(texID, ResolveSliceTexture(slice));
 		renderer.SetPropertyBlock(block);
 		UpdatePortalHelper();
 	}

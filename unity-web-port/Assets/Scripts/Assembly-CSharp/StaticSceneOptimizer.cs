@@ -212,6 +212,18 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 
 	private LightData[] lightDataArray;
 
+	private Texture2D webLightIndicesTex;
+
+	private Texture2D webLightDataTex;
+
+	private Color[] webLightDataPixels;
+
+	private int webLightIndicesW;
+
+	private int webLightIndicesH;
+
+	private int webLightCount;
+
 	private static readonly Action<Renderer, int, int> s_SetStaticBatchInfo = (Action<Renderer, int, int>)typeof(Renderer).GetMethod("SetStaticBatchInfo", BindingFlags.Instance | BindingFlags.NonPublic).CreateDelegate(typeof(Action<Renderer, int, int>));
 
 	[HideInInspector]
@@ -229,11 +241,24 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 		{
 			batchMaterialOutdoors.DisableKeyword("NO_COMPUTE");
 			batchMaterialEnvironment.DisableKeyword("NO_COMPUTE");
+			batchMaterialOutdoors.DisableKeyword("WEBGL_TEX_LIGHTS");
+			batchMaterialEnvironment.DisableKeyword("WEBGL_TEX_LIGHTS");
 		}
 		else
 		{
 			batchMaterialOutdoors.EnableKeyword("NO_COMPUTE");
 			batchMaterialEnvironment.EnableKeyword("NO_COMPUTE");
+			bool hasWebLights = HasWebLightData();
+			if (hasWebLights)
+			{
+				batchMaterialOutdoors.EnableKeyword("WEBGL_TEX_LIGHTS");
+				batchMaterialEnvironment.EnableKeyword("WEBGL_TEX_LIGHTS");
+			}
+			else
+			{
+				batchMaterialOutdoors.DisableKeyword("WEBGL_TEX_LIGHTS");
+				batchMaterialEnvironment.DisableKeyword("WEBGL_TEX_LIGHTS");
+			}
 		}
 		LocalKeyword[] enabledKeywords = batchMaterialEnvironment.enabledKeywords;
 		foreach (LocalKeyword localKeyword in enabledKeywords)
@@ -278,6 +303,10 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 			{
 				InitializeGlobalBuffer();
 			}
+			else
+			{
+				InitializeWebLightTextures();
+			}
 		}
 	}
 
@@ -286,6 +315,11 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 		base.transform.SetParent(null);
 		base.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
 		base.transform.localScale = Vector3.one;
+	}
+
+	private bool HasWebLightData()
+	{
+		return !nothingBaked && bakedDataAsset != null && globalLights != null && globalLights.Length > 0 && bakedDataAsset.mrLightIndices != null && bakedDataAsset.mrLightIndices.Count > 0;
 	}
 
 	private void SetupMeshes()
@@ -311,7 +345,7 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 			reusableMaterials.Clear();
 			reusableMaterials.Add((layer == 24) ? batchMaterialOutdoors : batchMaterialEnvironment);
 			meshRenderer.SetSharedMaterials(reusableMaterials);
-			if (usedComputeShadersAtStart)
+			if (usedComputeShadersAtStart || HasWebLightData())
 			{
 				if (layer == enviroLayer)
 				{
@@ -332,9 +366,17 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 
 	private void LateUpdate()
 	{
-		if (Application.isPlaying && usedComputeShadersAtStart && SystemInfo.supportsComputeShaders)
+		if (!Application.isPlaying)
+		{
+			return;
+		}
+		if (usedComputeShadersAtStart && SystemInfo.supportsComputeShaders)
 		{
 			UpdateLightBuffer();
+		}
+		else if (webLightDataTex != null)
+		{
+			UpdateWebLightTextures();
 		}
 	}
 
@@ -348,6 +390,77 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 		{
 			batchMaterialOutdoors.DisableKeyword("RAIN");
 		}
+	}
+
+	private void InitLightCaches(bool stripBakedLayers)
+	{
+		int num = globalLights.Length;
+		lightTransforms = new Transform[num];
+		lightIsDirectionalBools = new bool[num];
+		lightAttens = new Vector3[num];
+		for (int i = 0; i < num; i++)
+		{
+			Light light = globalLights[i];
+			if (light == null)
+			{
+				continue;
+			}
+			if (stripBakedLayers)
+			{
+				light.gameObject.AddComponent<CancellationTokenHelper>().destroyCancellationToken.Register(delegate
+				{
+					light = null;
+				});
+			}
+			lightTransforms[i] = light.transform;
+			LightType type = light.type;
+			bool flag = type == LightType.Directional;
+			lightIsDirectionalBools[i] = flag;
+			bool flag2 = type == LightType.Spot;
+			float num3 = light.spotAngle * (MathF.PI / 180f);
+			float x = (flag2 ? Mathf.Cos(num3 / 2f) : (-1f));
+			float y = (flag2 ? (1f / Mathf.Max(Mathf.Cos(num3 / 4f) - Mathf.Cos(num3 / 2f), 0.0001f)) : 1f);
+			float z = (flag ? 0f : light.range);
+			lightAttens[i] = new Vector3(x, y, z);
+			if (stripBakedLayers)
+			{
+				light.cullingMask &= ~((1 << enviroBakedLayer) | (1 << outdoorBakedLayer));
+			}
+		}
+	}
+
+	private void ComputeLightVectors(int i, out Vector4 posAttX, out Vector4 dirAttY, out Vector4 colRng)
+	{
+		Light light = globalLights[i];
+		if (light == null || !light.isActiveAndEnabled)
+		{
+			posAttX = Vector4.zero;
+			dirAttY = Vector4.zero;
+			colRng = new Vector4(-1000f, 0f, 0f, 0f);
+			return;
+		}
+		Transform transform = lightTransforms[i];
+		if (transform == null)
+		{
+			transform = light.transform;
+			lightTransforms[i] = transform;
+		}
+		Vector3 forward = transform.forward;
+		Vector3 atten = lightAttens[i];
+		if (lightIsDirectionalBools[i])
+		{
+			posAttX = new Vector4(0f - forward.x, 0f - forward.y, 0f - forward.z, atten.x);
+			dirAttY = new Vector4(0f, 0f, 0f, atten.y);
+		}
+		else
+		{
+			Vector3 position = transform.position;
+			posAttX = new Vector4(position.x, position.y, position.z, atten.x);
+			dirAttY = new Vector4(0f - forward.x, 0f - forward.y, 0f - forward.z, atten.y);
+		}
+		Color color = light.color;
+		float intensity = light.intensity;
+		colRng = new Vector4(color.r * intensity, color.g * intensity, color.b * intensity, atten.z);
 	}
 
 	private void InitializeGlobalBuffer()
@@ -364,33 +477,66 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 		cbMRLightIndices = new ComputeBuffer(bakedDataAsset.mrLightIndices.Count, 4, ComputeBufferType.Structured);
 		cbMRLightIndices.SetData(bakedDataAsset.mrLightIndices);
 		Shader.SetGlobalBuffer("_GlobalLightIndices", cbMRLightIndices);
-		lightTransforms = new Transform[num];
-		lightIsDirectionalBools = new bool[num];
-		lightAttens = new Vector3[num];
-		for (int i = 0; i < num; i++)
+		InitLightCaches(stripBakedLayers: true);
+	}
+
+	private void InitializeWebLightTextures()
+	{
+		if (!HasWebLightData())
 		{
-			Light light = globalLights[i];
-			if (light == null)
-			{
-				light = null;
-				continue;
-			}
-			light.gameObject.AddComponent<CancellationTokenHelper>().destroyCancellationToken.Register(delegate
-			{
-				light = null;
-			});
-			lightTransforms[i] = globalLights[i].transform;
-			LightType type = light.type;
-			bool flag = type == LightType.Directional;
-			lightIsDirectionalBools[i] = flag;
-			bool num2 = type == LightType.Spot;
-			float num3 = light.spotAngle * (MathF.PI / 180f);
-			float x = (num2 ? Mathf.Cos(num3 / 2f) : (-1f));
-			float y = (num2 ? (1f / (Mathf.Cos(num3 / 4f) - Mathf.Cos(num3 / 2f))) : 1f);
-			float z = (flag ? 0f : light.range);
-			lightAttens[i] = new Vector3(x, y, z);
-			light.cullingMask &= ~((1 << enviroBakedLayer) | (1 << outdoorBakedLayer));
+			return;
 		}
+		InitLightCaches(stripBakedLayers: true);
+		webLightCount = globalLights.Length;
+		int count = bakedDataAsset.mrLightIndices.Count;
+		webLightIndicesW = 256;
+		webLightIndicesH = (count + webLightIndicesW - 1) / webLightIndicesW;
+		webLightIndicesTex = new Texture2D(webLightIndicesW, webLightIndicesH, TextureFormat.RFloat, mipChain: false, linear: true)
+		{
+			name = "WebGlobalLightIndices",
+			filterMode = FilterMode.Point,
+			wrapMode = TextureWrapMode.Clamp
+		};
+		Color[] idxPixels = new Color[webLightIndicesW * webLightIndicesH];
+		for (int i = 0; i < count; i++)
+		{
+			idxPixels[i] = new Color(bakedDataAsset.mrLightIndices[i], 0f, 0f, 1f);
+		}
+		webLightIndicesTex.SetPixels(idxPixels);
+		webLightIndicesTex.Apply(updateMipmaps: false, makeNoLongerReadable: true);
+
+		webLightDataTex = new Texture2D(3, webLightCount, TextureFormat.RGBAFloat, mipChain: false, linear: true)
+		{
+			name = "WebGlobalLightData",
+			filterMode = FilterMode.Point,
+			wrapMode = TextureWrapMode.Clamp
+		};
+		webLightDataPixels = new Color[3 * webLightCount];
+		UpdateWebLightTextures();
+		Shader.SetGlobalTexture("_GlobalLightIndicesTex", webLightIndicesTex);
+		Shader.SetGlobalTexture("_GlobalLightDataTex", webLightDataTex);
+		Shader.SetGlobalVector("_GlobalLightParams", new Vector4(webLightIndicesW, webLightIndicesH, webLightCount, 1f));
+	}
+
+	private void UpdateWebLightTextures()
+	{
+		if (webLightDataTex == null || webLightDataPixels == null)
+		{
+			return;
+		}
+		for (int i = 0; i < webLightCount; i++)
+		{
+			ComputeLightVectors(i, out Vector4 posAttX, out Vector4 dirAttY, out Vector4 colRng);
+			int row = i * 3;
+			webLightDataPixels[row] = new Color(posAttX.x, posAttX.y, posAttX.z, posAttX.w);
+			webLightDataPixels[row + 1] = new Color(dirAttY.x, dirAttY.y, dirAttY.z, dirAttY.w);
+			webLightDataPixels[row + 2] = new Color(colRng.x, colRng.y, colRng.z, colRng.w);
+		}
+		webLightDataTex.SetPixels(webLightDataPixels);
+		webLightDataTex.Apply(updateMipmaps: false, makeNoLongerReadable: false);
+		Shader.SetGlobalTexture("_GlobalLightIndicesTex", webLightIndicesTex);
+		Shader.SetGlobalTexture("_GlobalLightDataTex", webLightDataTex);
+		Shader.SetGlobalVector("_GlobalLightParams", new Vector4(webLightIndicesW, webLightIndicesH, webLightCount, 1f));
 	}
 
 	private unsafe void UpdateLightBuffer()
@@ -403,46 +549,10 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 		LightData* unsafeBufferPointerWithoutChecks = (LightData*)NativeArrayUnsafeUtility.GetUnsafeBufferPointerWithoutChecks(cbGlobalLightsData.BeginWrite<LightData>(0, num));
 		for (int i = 0; i < num; i++)
 		{
-			Light light = globalLights[i];
-			ref LightData reference = ref unsafeBufferPointerWithoutChecks[i];
-			if (light == null)
-			{
-				light = null;
-				reference.lightColor_attenZ.x = -1000f;
-				continue;
-			}
-			if (!light.isActiveAndEnabled)
-			{
-				reference.lightColor_attenZ.x = -1000f;
-				continue;
-			}
-			Transform transform = lightTransforms[i];
-			Vector3 forward = transform.forward;
-			if (lightIsDirectionalBools[i])
-			{
-				reference.lightPosition_attenX.x = 0f - forward.x;
-				reference.lightPosition_attenX.y = 0f - forward.y;
-				reference.lightPosition_attenX.z = 0f - forward.z;
-			}
-			else
-			{
-				Vector3 position = transform.position;
-				reference.lightPosition_attenX.x = position.x;
-				reference.lightPosition_attenX.y = position.y;
-				reference.lightPosition_attenX.z = position.z;
-				reference.lightDir_attenY.x = 0f - forward.x;
-				reference.lightDir_attenY.y = 0f - forward.y;
-				reference.lightDir_attenY.z = 0f - forward.z;
-			}
-			Color color = light.color;
-			float intensity = light.intensity;
-			reference.lightColor_attenZ.x = color.r * intensity;
-			reference.lightColor_attenZ.y = color.g * intensity;
-			reference.lightColor_attenZ.z = color.b * intensity;
-			Vector3 vector = lightAttens[i];
-			reference.lightPosition_attenX.w = vector.x;
-			reference.lightDir_attenY.w = vector.y;
-			reference.lightColor_attenZ.w = vector.z;
+			ComputeLightVectors(i, out Vector4 posAttX, out Vector4 dirAttY, out Vector4 colRng);
+			unsafeBufferPointerWithoutChecks[i].lightPosition_attenX = posAttX;
+			unsafeBufferPointerWithoutChecks[i].lightDir_attenY = dirAttY;
+			unsafeBufferPointerWithoutChecks[i].lightColor_attenZ = colRng;
 		}
 		cbGlobalLightsData.EndWrite<LightData>(num);
 	}
@@ -462,6 +572,14 @@ public class StaticSceneOptimizer : MonoSingleton<StaticSceneOptimizer>
 		if (cbGlobalLightsData != null)
 		{
 			cbGlobalLightsData.Release();
+		}
+		if (webLightIndicesTex != null)
+		{
+			UnityEngine.Object.Destroy(webLightIndicesTex);
+		}
+		if (webLightDataTex != null)
+		{
+			UnityEngine.Object.Destroy(webLightDataTex);
 		}
 	}
 }
