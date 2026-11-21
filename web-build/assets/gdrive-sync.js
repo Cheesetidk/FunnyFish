@@ -1,0 +1,839 @@
+(function (global) {
+  "use strict";
+
+  // Set your OAuth Web Client ID here, via <meta name="google-client-id" content="...">,
+  // window.VITE_GOOGLE_CLIENT_ID / window.NEXT_PUBLIC_GOOGLE_CLIENT_ID / window.GOOGLE_CLIENT_ID,
+  // or via Cloudflare Pages env var GOOGLE_CLIENT_ID (returned publicly by GET /api/auth).
+  // NEVER put a Google Client Secret in frontend code.
+  var GOOGLE_CLIENT_ID = "977416399291-8j9q86e3uldmoffd4nqq2v99qoe7b1ku.apps.googleusercontent.com";
+
+  var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+  var AUTH_ENDPOINT = "/api/auth";
+  var DRIVE_FILES_API = "https://www.googleapis.com/drive/v3/files";
+  var DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3/files";
+  var GIS_SCRIPT_URL = "https://accounts.google.com/gsi/client";
+
+  var SETTINGS_KEY = "ultrakill.gdrive.settings.v1";
+  var LEDGER_KEY = "ultrakill.gdrive.syncMeta.v1";
+  var CLIENT_ID_OVERRIDE_KEY = "ultrakill.gdrive.clientId.v1";
+  var TOKEN_REFRESH_SKEW_MS = 120 * 1000;
+
+  function loadSettings() {
+    var defaults = {
+      connected: false,
+      autoSync: true,
+      lastSyncAt: 0,
+      lastSummary: "",
+    };
+    try {
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return defaults;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (typeof parsed.connected === "boolean") defaults.connected = parsed.connected;
+        if (typeof parsed.autoSync === "boolean") defaults.autoSync = parsed.autoSync;
+        if (typeof parsed.lastSyncAt === "number") defaults.lastSyncAt = parsed.lastSyncAt;
+        if (typeof parsed.lastSummary === "string") defaults.lastSummary = parsed.lastSummary;
+      }
+    } catch (_) {}
+    return defaults;
+  }
+
+  function saveSettings(settings) {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (_) {}
+  }
+
+  function loadLedger() {
+    var empty = { files: {}, deleted: {} };
+    try {
+      var raw = localStorage.getItem(LEDGER_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        return {
+          files: parsed.files && typeof parsed.files === "object" ? parsed.files : {},
+          deleted: parsed.deleted && typeof parsed.deleted === "object" ? parsed.deleted : {},
+        };
+      }
+    } catch (_) {}
+    return empty;
+  }
+
+  function saveLedger(ledger) {
+    try {
+      localStorage.setItem(LEDGER_KEY, JSON.stringify(ledger));
+    } catch (_) {}
+  }
+
+  function isValidClientId(id) {
+    return Boolean(id && typeof id === "string" && id.trim() && id.trim() !== "YOUR_CLIENT_ID_HERE");
+  }
+
+  function readMetaClientId() {
+    var meta = document.querySelector('meta[name="google-client-id"]');
+    return meta && meta.content ? meta.content.trim() : "";
+  }
+
+  function readOverrideClientId() {
+    try {
+      return (localStorage.getItem(CLIENT_ID_OVERRIDE_KEY) || "").trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  async function sha256Hex(uint8Bytes) {
+    var view = uint8Bytes instanceof Uint8Array ? uint8Bytes : new Uint8Array(uint8Bytes || 0);
+    if (global.crypto && global.crypto.subtle && typeof global.crypto.subtle.digest === "function") {
+      var buf = await global.crypto.subtle.digest("SHA-256", view);
+      var arr = new Uint8Array(buf);
+      var hex = "";
+      for (var i = 0; i < arr.length; i += 1) {
+        hex += arr[i].toString(16).padStart(2, "0");
+      }
+      return hex;
+    }
+    // Non-secure-context fallback checksum (length + FNV-1a)
+    var hash = 2166136261;
+    for (var j = 0; j < view.length; j += 1) {
+      hash ^= view[j];
+      hash = Math.imul(hash, 16777619);
+    }
+    return view.length + ":" + (hash >>> 0).toString(16);
+  }
+
+  function encodeMultipartBody(metadata, contentBytes, mimeType) {
+    var boundary = "uk_drive_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    var enc = new TextEncoder();
+    var header = enc.encode(
+      "--" + boundary + "\r\n" +
+      "Content-Type: application/json; charset=UTF-8\r\n\r\n" +
+      JSON.stringify(metadata) + "\r\n" +
+      "--" + boundary + "\r\n" +
+      "Content-Type: " + (mimeType || "application/octet-stream") + "\r\n\r\n"
+    );
+    var footer = enc.encode("\r\n--" + boundary + "--");
+    var payload = contentBytes instanceof Uint8Array ? contentBytes : new Uint8Array(contentBytes || 0);
+    var body = new Uint8Array(header.length + payload.length + footer.length);
+    body.set(header, 0);
+    body.set(payload, header.length);
+    body.set(footer, header.length + payload.length);
+    return {
+      contentType: "multipart/related; boundary=" + boundary,
+      body: body,
+    };
+  }
+
+  function createDriveSyncController(options) {
+    var opts = options || {};
+    var settings = loadSettings();
+    var accessToken = "";
+    var tokenExpiresAt = 0;
+    var serverConfig = { probed: false, hasServerAuth: false, clientId: "", connected: false };
+    var gsiPromise = null;
+    var activeSyncPromise = null;
+    var isSyncing = false;
+    var silentRefreshPromise = null;
+    var autoSyncTimer = null;
+
+    function notify(eventType, detail) {
+      if (typeof opts.onStateChange === "function") {
+        opts.onStateChange(getPublicState(), eventType, detail || null);
+      }
+    }
+
+    function resolveClientId() {
+      var candidates = [
+        serverConfig.clientId,
+        readOverrideClientId(),
+        typeof global.VITE_GOOGLE_CLIENT_ID === "string" ? global.VITE_GOOGLE_CLIENT_ID : "",
+        typeof global.NEXT_PUBLIC_GOOGLE_CLIENT_ID === "string" ? global.NEXT_PUBLIC_GOOGLE_CLIENT_ID : "",
+        typeof global.GOOGLE_CLIENT_ID === "string" ? global.GOOGLE_CLIENT_ID : "",
+        readMetaClientId(),
+        GOOGLE_CLIENT_ID,
+      ];
+      for (var i = 0; i < candidates.length; i += 1) {
+        if (isValidClientId(candidates[i])) {
+          return candidates[i].trim();
+        }
+      }
+      return "";
+    }
+
+    function setClientIdOverride(id) {
+      var clean = typeof id === "string" ? id.trim() : "";
+      try {
+        if (clean) {
+          localStorage.setItem(CLIENT_ID_OVERRIDE_KEY, clean);
+        } else {
+          localStorage.removeItem(CLIENT_ID_OVERRIDE_KEY);
+        }
+      } catch (_) {}
+      notify("config");
+    }
+
+    async function probeServerAuth() {
+      if (serverConfig.probed) {
+        return serverConfig;
+      }
+      serverConfig.probed = true;
+      try {
+        var res = await fetch(AUTH_ENDPOINT, {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        if (res.ok) {
+          var ct = res.headers.get("content-type") || "";
+          if (ct.indexOf("application/json") !== -1) {
+            var data = await res.json();
+            if (data && typeof data === "object") {
+              serverConfig.hasServerAuth = Boolean(data.hasServerAuth);
+              serverConfig.clientId = typeof data.clientId === "string" ? data.clientId.trim() : "";
+              serverConfig.connected = Boolean(data.connected);
+              if (serverConfig.connected) {
+                settings.connected = true;
+                saveSettings(settings);
+              }
+            }
+          }
+        }
+      } catch (_) {}
+      return serverConfig;
+    }
+
+    function loadGsiScript() {
+      if (global.google && global.google.accounts && global.google.accounts.oauth2) {
+        return Promise.resolve(global.google.accounts.oauth2);
+      }
+      if (gsiPromise) {
+        return gsiPromise;
+      }
+      gsiPromise = new Promise(function (resolve, reject) {
+        var existing = document.querySelector('script[data-uk-gsi="1"]');
+        function onReady() {
+          if (global.google && global.google.accounts && global.google.accounts.oauth2) {
+            resolve(global.google.accounts.oauth2);
+          } else {
+            gsiPromise = null;
+            reject(new Error("Google Identity Services failed to initialize."));
+          }
+        }
+        if (existing) {
+          if (existing.getAttribute("data-loaded") === "1") {
+            onReady();
+          } else {
+            existing.addEventListener("load", onReady, { once: true });
+            existing.addEventListener("error", function () {
+              gsiPromise = null;
+              reject(new Error("Failed to load Google Identity Services."));
+            }, { once: true });
+          }
+          return;
+        }
+        var s = document.createElement("script");
+        s.src = GIS_SCRIPT_URL;
+        s.async = true;
+        s.defer = true;
+        s.setAttribute("data-uk-gsi", "1");
+        s.onload = function () {
+          s.setAttribute("data-loaded", "1");
+          onReady();
+        };
+        s.onerror = function () {
+          gsiPromise = null;
+          reject(new Error("Could not load https://accounts.google.com/gsi/client."));
+        };
+        document.head.appendChild(s);
+      });
+      return gsiPromise;
+    }
+
+    function setToken(token, expiresInSec) {
+      accessToken = token || "";
+      var ttlMs = Math.max(60, Number(expiresInSec) || 3600) * 1000;
+      tokenExpiresAt = accessToken ? (Date.now() + ttlMs) : 0;
+      if (accessToken) {
+        settings.connected = true;
+        saveSettings(settings);
+      }
+    }
+
+    async function refreshViaServer() {
+      var clientId = resolveClientId();
+      var res = await fetch(AUTH_ENDPOINT, {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "refresh", clientId: clientId }),
+      });
+      var data = null;
+      try { data = await res.json(); } catch (_) {}
+      if (!res.ok || !data || !data.access_token) {
+        var msg = (data && (data.message || data.error)) || ("HTTP " + res.status);
+        var err = new Error(msg);
+        err.code = data && data.error ? data.error : "refresh_failed";
+        err.status = res.status;
+        throw err;
+      }
+      setToken(data.access_token, data.expires_in);
+      serverConfig.connected = true;
+      return accessToken;
+    }
+
+    async function requestTokenInteractiveViaGis(promptValue) {
+      var oauth2 = await loadGsiScript();
+      var clientId = resolveClientId();
+      if (!clientId) {
+        throw new Error("Google Client ID is not configured.");
+      }
+      return new Promise(function (resolve, reject) {
+        var client = oauth2.initTokenClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          callback: function (resp) {
+            if (!resp || resp.error || !resp.access_token) {
+              var err = new Error((resp && (resp.error_description || resp.error)) || "Google authorization failed.");
+              err.code = resp && resp.error ? resp.error : "auth_failed";
+              reject(err);
+              return;
+            }
+            setToken(resp.access_token, resp.expires_in);
+            resolve(accessToken);
+          },
+          error_callback: function (errObj) {
+            var err = new Error((errObj && (errObj.message || errObj.type)) || "Popup closed or blocked.");
+            err.code = errObj && errObj.type ? errObj.type : "popup_error";
+            reject(err);
+          },
+        });
+        client.requestAccessToken({ prompt: promptValue === undefined ? "" : promptValue });
+      });
+    }
+
+    async function requestCodeAndExchange() {
+      var oauth2 = await loadGsiScript();
+      var clientId = resolveClientId();
+      if (!clientId) {
+        throw new Error("Google Client ID is not configured.");
+      }
+      var codeResp = await new Promise(function (resolve, reject) {
+        var client = oauth2.initCodeClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          ux_mode: "popup",
+          select_account: false,
+          include_granted_scopes: true,
+          callback: function (resp) {
+            if (!resp || resp.error || !resp.code) {
+              var err = new Error((resp && (resp.error_description || resp.error)) || "Google authorization failed.");
+              err.code = resp && resp.error ? resp.error : "code_failed";
+              reject(err);
+              return;
+            }
+            resolve(resp);
+          },
+          error_callback: function (errObj) {
+            var err = new Error((errObj && (errObj.message || errObj.type)) || "Popup closed or blocked.");
+            err.code = errObj && errObj.type ? errObj.type : "popup_error";
+            reject(err);
+          },
+        });
+        client.requestCode();
+      });
+
+      var res = await fetch(AUTH_ENDPOINT, {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "exchange",
+          code: codeResp.code,
+          clientId: clientId,
+        }),
+      });
+      var data = null;
+      try { data = await res.json(); } catch (_) {}
+      if (!res.ok || !data || !data.access_token) {
+        throw new Error((data && (data.message || data.error)) || "Failed to exchange Google login code.");
+      }
+      setToken(data.access_token, data.expires_in);
+      serverConfig.connected = Boolean(data.hasRefreshToken);
+      return accessToken;
+    }
+
+    async function ensureAccessToken(forceRefresh) {
+      if (!forceRefresh && accessToken && Date.now() < (tokenExpiresAt - TOKEN_REFRESH_SKEW_MS)) {
+        return accessToken;
+      }
+      if (silentRefreshPromise) {
+        return silentRefreshPromise;
+      }
+      silentRefreshPromise = (async function () {
+        await probeServerAuth();
+        if (serverConfig.hasServerAuth) {
+          try {
+            return await refreshViaServer();
+          } catch (err) {
+            // If refresh token cookie was invalidated/revoked, fall through to silent GIS only if not server-revoked
+            if (err && (err.code === "no_refresh_token" || err.code === "invalid_grant")) {
+              serverConfig.connected = false;
+            } else {
+              throw err;
+            }
+          }
+        }
+        // Fallback: silent token refresh via GIS (`prompt: ""`) when already authorized client-side
+        return requestTokenInteractiveViaGis("");
+      })().finally(function () {
+        silentRefreshPromise = null;
+      });
+      return silentRefreshPromise;
+    }
+
+    async function driveFetch(url, fetchOpts, retried) {
+      var token = await ensureAccessToken(Boolean(retried));
+      var headers = Object.assign({}, (fetchOpts && fetchOpts.headers) || {}, {
+        Authorization: "Bearer " + token,
+      });
+      var resp = await fetch(url, Object.assign({}, fetchOpts || {}, { headers: headers }));
+      if (resp.status === 401 && !retried) {
+        accessToken = "";
+        tokenExpiresAt = 0;
+        return driveFetch(url, fetchOpts, true);
+      }
+      return resp;
+    }
+
+    async function listRemoteFiles() {
+      var byPath = {};
+      var pageToken = "";
+      do {
+        var params = new URLSearchParams({
+          spaces: "appDataFolder",
+          fields: "nextPageToken,files(id,name,modifiedTime,size,appProperties)",
+          pageSize: "1000",
+        });
+        if (pageToken) {
+          params.set("pageToken", pageToken);
+        }
+        var resp = await driveFetch(DRIVE_FILES_API + "?" + params.toString(), { method: "GET" });
+        if (!resp.ok) {
+          var errText = await resp.text().catch(function () { return ""; });
+          throw new Error("Drive list failed (" + resp.status + "): " + errText.slice(0, 140));
+        }
+        var data = await resp.json();
+        var files = Array.isArray(data.files) ? data.files : [];
+        for (var i = 0; i < files.length; i += 1) {
+          var f = files[i];
+          var ukPath = (f.appProperties && f.appProperties.ukPath) || "";
+          if (!ukPath && f.name && f.name.indexOf("ultrakill-web-shared/") === 0) {
+            ukPath = "/idbfs/" + f.name;
+          }
+          if (!ukPath) continue;
+          var prev = byPath[ukPath];
+          if (!prev || Date.parse(f.modifiedTime || 0) >= Date.parse(prev.modifiedTime || 0)) {
+            byPath[ukPath] = f;
+          }
+        }
+        pageToken = data.nextPageToken || "";
+      } while (pageToken);
+      return byPath;
+    }
+
+    async function uploadFileToDrive(fullPath, entry, existingRemote, shaHex) {
+      var prefix = opts.sharedPrefix || "/idbfs/ultrakill-web-shared";
+      var relName = fullPath.indexOf(prefix) === 0 ? ("ultrakill-web-shared" + fullPath.slice(prefix.length)) : fullPath;
+      var mtimeMs = entry.timestamp ? new Date(entry.timestamp).getTime() : Date.now();
+      var metadata = {
+        name: relName,
+        appProperties: {
+          ukPath: fullPath,
+          clientMtimeMs: String(mtimeMs),
+          mode: String(entry.mode || 33206),
+          sha256: shaHex,
+        },
+      };
+      var url;
+      var method;
+      if (existingRemote && existingRemote.id) {
+        url = DRIVE_UPLOAD_API + "/" + encodeURIComponent(existingRemote.id) + "?uploadType=multipart&fields=id,name,modifiedTime,appProperties";
+        method = "PATCH";
+      } else {
+        metadata.parents = ["appDataFolder"];
+        url = DRIVE_UPLOAD_API + "?uploadType=multipart&fields=id,name,modifiedTime,appProperties";
+        method = "POST";
+      }
+      var mp = encodeMultipartBody(metadata, entry.contents, "application/octet-stream");
+      var resp = await driveFetch(url, {
+        method: method,
+        headers: { "Content-Type": mp.contentType },
+        body: mp.body,
+      });
+      if (!resp.ok) {
+        var errText = await resp.text().catch(function () { return ""; });
+        throw new Error("Drive upload failed (" + resp.status + "): " + errText.slice(0, 140));
+      }
+      return resp.json();
+    }
+
+    async function downloadFileFromDrive(remoteFile) {
+      var url = DRIVE_FILES_API + "/" + encodeURIComponent(remoteFile.id) + "?alt=media";
+      var resp = await driveFetch(url, { method: "GET" });
+      if (!resp.ok) {
+        var errText = await resp.text().catch(function () { return ""; });
+        throw new Error("Drive download failed (" + resp.status + "): " + errText.slice(0, 140));
+      }
+      return new Uint8Array(await resp.arrayBuffer());
+    }
+
+    async function deleteFileFromDrive(remoteFile) {
+      var resp = await driveFetch(DRIVE_FILES_API + "/" + encodeURIComponent(remoteFile.id), {
+        method: "DELETE",
+      });
+      if (!resp.ok && resp.status !== 404) {
+        var errText = await resp.text().catch(function () { return ""; });
+        throw new Error("Drive delete failed (" + resp.status + "): " + errText.slice(0, 140));
+      }
+    }
+
+    async function connect() {
+      await probeServerAuth();
+      var clientId = resolveClientId();
+      if (!clientId) {
+        throw new Error("Set GOOGLE_CLIENT_ID in Cloudflare env vars, assets/gdrive-sync.js, or Settings.");
+      }
+      if (serverConfig.hasServerAuth) {
+        await requestCodeAndExchange();
+      } else {
+        await requestTokenInteractiveViaGis("consent");
+      }
+      settings.connected = true;
+      saveSettings(settings);
+      notify("connected");
+      return syncNow({ reason: "connect" });
+    }
+
+    async function disconnect() {
+      var tok = accessToken;
+      accessToken = "";
+      tokenExpiresAt = 0;
+      settings.connected = false;
+      settings.lastSummary = "";
+      saveSettings(settings);
+      saveLedger({ files: {}, deleted: {} });
+      serverConfig.connected = false;
+      if (tok && global.google && global.google.accounts && global.google.accounts.oauth2) {
+        try { global.google.accounts.oauth2.revoke(tok, function () {}); } catch (_) {}
+      }
+      try {
+        await fetch(AUTH_ENDPOINT, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "logout" }),
+        });
+      } catch (_) {}
+      notify("disconnected");
+    }
+
+    async function runSync(syncOpts) {
+      if (!settings.connected && !serverConfig.connected) {
+        throw new Error("Google Drive is not connected.");
+      }
+      isSyncing = true;
+      notify("sync_start", syncOpts);
+
+      try {
+        var rawEntries = await opts.readSharedEntries();
+        var ledger = loadLedger();
+        var nextLedger = {
+          files: Object.assign({}, ledger.files),
+          deleted: Object.assign({}, ledger.deleted),
+        };
+
+        // Build snapshot map of regular files only (directories are reconstructed automatically)
+        var localFiles = {};
+        var keys = Object.keys(rawEntries || {});
+        for (var i = 0; i < keys.length; i += 1) {
+          var k = keys[i];
+          var val = rawEntries[k];
+          if (!val || val.mode === 16895 || !val.contents) continue;
+          var bytes = val.contents instanceof Uint8Array ? val.contents : new Uint8Array(val.contents);
+          var mtimeMs = val.timestamp ? new Date(val.timestamp).getTime() : 0;
+          var sha = await sha256Hex(bytes);
+          localFiles[k] = {
+            mode: val.mode || 33206,
+            timestamp: new Date(mtimeMs || Date.now()),
+            mtimeMs: mtimeMs,
+            contents: bytes,
+            sha256: sha,
+          };
+          if (nextLedger.deleted[k] && mtimeMs > nextLedger.deleted[k]) {
+            delete nextLedger.deleted[k];
+          }
+        }
+
+        var remoteFiles = await listRemoteFiles();
+        var allPaths = {};
+        Object.keys(localFiles).forEach(function (p) { allPaths[p] = true; });
+        Object.keys(remoteFiles).forEach(function (p) { allPaths[p] = true; });
+
+        var uploaded = 0;
+        var downloaded = 0;
+        var deletedRemote = 0;
+        var unchanged = 0;
+        var localWrites = [];
+
+        var pathList = Object.keys(allPaths).sort();
+        for (var pi = 0; pi < pathList.length; pi += 1) {
+          var path = pathList[pi];
+          var local = localFiles[path] || null;
+          var remote = remoteFiles[path] || null;
+          var prev = nextLedger.files[path] || null;
+
+          if (local && remote) {
+            var remoteProps = remote.appProperties || {};
+            var remoteSha = remoteProps.sha256 || "";
+            var remoteDriveMs = Date.parse(remote.modifiedTime || "") || 0;
+            var remoteClientMs = Number(remoteProps.clientMtimeMs) || 0;
+            var effectiveRemoteMs = Math.max(remoteDriveMs, remoteClientMs);
+
+            if (remoteSha && remoteSha === local.sha256) {
+              nextLedger.files[path] = {
+                driveId: remote.id,
+                sha256: local.sha256,
+                localMtimeMs: local.mtimeMs,
+                driveMtimeMs: remoteDriveMs,
+              };
+              unchanged += 1;
+              continue;
+            }
+
+            var localChangedSinceSync = !prev ||
+              (local.sha256 !== prev.sha256) ||
+              (local.mtimeMs > (prev.localMtimeMs || 0) + 1000);
+            var remoteChangedSinceSync = !prev ||
+              (remoteSha && remoteSha !== prev.sha256) ||
+              (remoteDriveMs > (prev.driveMtimeMs || 0) + 1000);
+
+            if (!localChangedSinceSync && !remoteChangedSinceSync && prev) {
+              unchanged += 1;
+              continue;
+            }
+
+            var shouldUpload;
+            if (localChangedSinceSync && !remoteChangedSinceSync) {
+              shouldUpload = true;
+            } else if (remoteChangedSinceSync && !localChangedSinceSync) {
+              shouldUpload = false;
+            } else {
+              // Both changed or connecting fresh device: strictly compare local timestamp vs Drive modifiedTime
+              shouldUpload = local.mtimeMs >= remoteDriveMs;
+            }
+
+            if (shouldUpload) {
+              var upRes = await uploadFileToDrive(path, local, remote, local.sha256);
+              nextLedger.files[path] = {
+                driveId: upRes.id,
+                sha256: local.sha256,
+                localMtimeMs: local.mtimeMs,
+                driveMtimeMs: Date.parse(upRes.modifiedTime || "") || Date.now(),
+              };
+              uploaded += 1;
+            } else {
+              var dlBytes = await downloadFileFromDrive(remote);
+              var dlSha = await sha256Hex(dlBytes);
+              var appliedTs = effectiveRemoteMs || Date.now();
+              localWrites.push({
+                path: path,
+                mode: Number(remoteProps.mode) || 33206,
+                timestamp: new Date(appliedTs),
+                contents: dlBytes,
+              });
+              nextLedger.files[path] = {
+                driveId: remote.id,
+                sha256: dlSha,
+                localMtimeMs: appliedTs,
+                driveMtimeMs: remoteDriveMs,
+              };
+              downloaded += 1;
+            }
+          } else if (local && !remote) {
+            var newUp = await uploadFileToDrive(path, local, null, local.sha256);
+            nextLedger.files[path] = {
+              driveId: newUp.id,
+              sha256: local.sha256,
+              localMtimeMs: local.mtimeMs,
+              driveMtimeMs: Date.parse(newUp.modifiedTime || "") || Date.now(),
+            };
+            uploaded += 1;
+          } else if (!local && remote) {
+            var rProps = remote.appProperties || {};
+            var rDriveMs = Date.parse(remote.modifiedTime || "") || 0;
+            var rClientMs = Number(rProps.clientMtimeMs) || 0;
+            var rEffMs = Math.max(rDriveMs, rClientMs);
+            var wipedAt = nextLedger.deleted[path] || 0;
+
+            if (wipedAt && rDriveMs <= wipedAt) {
+              await deleteFileFromDrive(remote);
+              delete nextLedger.files[path];
+              deletedRemote += 1;
+            } else {
+              delete nextLedger.deleted[path];
+              var bytesOnlyRemote = await downloadFileFromDrive(remote);
+              var shaOnlyRemote = await sha256Hex(bytesOnlyRemote);
+              var writeTs = rEffMs || Date.now();
+              localWrites.push({
+                path: path,
+                mode: Number(rProps.mode) || 33206,
+                timestamp: new Date(writeTs),
+                contents: bytesOnlyRemote,
+              });
+              nextLedger.files[path] = {
+                driveId: remote.id,
+                sha256: shaOnlyRemote,
+                localMtimeMs: writeTs,
+                driveMtimeMs: rDriveMs,
+              };
+              downloaded += 1;
+            }
+          }
+        }
+
+        if (localWrites.length > 0) {
+          await opts.applyRemoteWrites(localWrites);
+        }
+
+        saveLedger(nextLedger);
+        settings.lastSyncAt = Date.now();
+        if (uploaded === 0 && downloaded === 0 && deletedRemote === 0) {
+          settings.lastSummary = "UP TO DATE (" + unchanged + " FILES)";
+        } else {
+          var parts = [];
+          if (downloaded > 0) parts.push(downloaded + " DOWN");
+          if (uploaded > 0) parts.push(uploaded + " UP");
+          if (deletedRemote > 0) parts.push(deletedRemote + " REMOVED");
+          settings.lastSummary = "SYNCED (" + parts.join(", ") + ")";
+        }
+        saveSettings(settings);
+
+        if (localWrites.length > 0 && typeof opts.onDataUpdated === "function") {
+          await opts.onDataUpdated();
+        }
+
+        var result = {
+          uploaded: uploaded,
+          downloaded: downloaded,
+          deletedRemote: deletedRemote,
+          unchanged: unchanged,
+          summary: settings.lastSummary,
+        };
+        isSyncing = false;
+        notify("sync_done", result);
+        return result;
+      } catch (err) {
+        isSyncing = false;
+        if (err && (err.code === "no_refresh_token" || err.code === "invalid_grant" || err.code === "consent_required" || err.code === "interaction_required")) {
+          accessToken = "";
+          tokenExpiresAt = 0;
+          err = new Error("Google Drive session expired — click Connect Google Drive to re-authorize.");
+          err.needsReconnect = true;
+        }
+        notify("sync_error", { error: err });
+        throw err;
+      }
+    }
+
+    function syncNow(syncOpts) {
+      if (activeSyncPromise) {
+        return activeSyncPromise;
+      }
+      activeSyncPromise = runSync(syncOpts || {}).finally(function () {
+        isSyncing = false;
+        activeSyncPromise = null;
+      });
+      return activeSyncPromise;
+    }
+
+    function scheduleAutoSync(delayMs) {
+      if (!settings.autoSync || (!settings.connected && !serverConfig.connected)) {
+        return;
+      }
+      if (autoSyncTimer) {
+        clearTimeout(autoSyncTimer);
+      }
+      autoSyncTimer = setTimeout(function () {
+        autoSyncTimer = null;
+        syncNow({ reason: "auto" }).catch(function () {});
+      }, delayMs || 1500);
+    }
+
+    function recordLocalWipe(wipedPaths) {
+      var ledger = loadLedger();
+      var now = Date.now();
+      (wipedPaths || []).forEach(function (p) {
+        delete ledger.files[p];
+        ledger.deleted[p] = now;
+      });
+      saveLedger(ledger);
+    }
+
+    function setAutoSync(enabled) {
+      settings.autoSync = Boolean(enabled);
+      saveSettings(settings);
+      notify("settings");
+    }
+
+    function getPublicState() {
+      var clientId = resolveClientId();
+      return {
+        clientIdConfigured: Boolean(clientId),
+        clientId: clientId,
+        hasServerAuth: serverConfig.hasServerAuth,
+        connected: Boolean(settings.connected || serverConfig.connected),
+        syncing: isSyncing,
+        autoSync: settings.autoSync,
+        lastSyncAt: settings.lastSyncAt,
+        lastSummary: settings.lastSummary,
+      };
+    }
+
+    async function init() {
+      await probeServerAuth();
+      notify("init");
+      if ((settings.connected || serverConfig.connected) && settings.autoSync && resolveClientId()) {
+        syncNow({ reason: "startup" }).catch(function () {});
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && settings.autoSync && (settings.connected || serverConfig.connected)) {
+          // Silently refresh if nearing 1-hour expiry and sync newer remote changes
+          if (!accessToken || Date.now() >= (tokenExpiresAt - TOKEN_REFRESH_SKEW_MS)) {
+            syncNow({ reason: "resume" }).catch(function () {});
+          }
+        }
+      });
+      return getPublicState();
+    }
+
+    return {
+      init: init,
+      connect: connect,
+      disconnect: disconnect,
+      syncNow: syncNow,
+      scheduleAutoSync: scheduleAutoSync,
+      recordLocalWipe: recordLocalWipe,
+      setAutoSync: setAutoSync,
+      setClientIdOverride: setClientIdOverride,
+      getState: getPublicState,
+    };
+  }
+
+  global.UltrakillDriveSync = {
+    createController: createDriveSyncController,
+  };
+})(window);

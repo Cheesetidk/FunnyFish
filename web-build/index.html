@@ -347,6 +347,10 @@
       cursor: not-allowed;
     }
 
+    .uk-btn[hidden], .toggle-btn[hidden] {
+      display: none;
+    }
+
     .uk-btn.is-danger {
       border-color: #8f2a2a;
       color: #ff9c9c;
@@ -390,6 +394,31 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+    }
+
+    .cloud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .uk-input {
+      appearance: none;
+      border: 1px solid #8a8a8a;
+      background: #000000;
+      color: var(--uk-ink);
+      font: inherit;
+      font-size: 0.74rem;
+      padding: 5px 8px;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .uk-input:focus-visible {
+      outline: 2px solid var(--uk-ink);
+      outline-offset: 2px;
     }
 
     .credit-line {
@@ -690,6 +719,13 @@
             <button type="button" class="slot-btn" data-slot="4" aria-pressed="false">5</button>
           </div>
         </div>
+        <div class="cloud-row" aria-label="Google Drive Cloud Sync">
+          <div class="action-group">
+            <button type="button" class="uk-btn" id="btn-cloud-connect">CONNECT GOOGLE DRIVE</button>
+            <button type="button" class="uk-btn" id="btn-cloud-sync" hidden>SYNC NOW</button>
+          </div>
+          <button type="button" class="toggle-btn" id="btn-cloud-autosync" role="switch" aria-checked="true" hidden>AUTO-SYNC: ON</button>
+        </div>
         <div class="status-line" id="status-line" role="status" aria-live="polite" hidden>
           <span id="status-text"></span>
         </div>
@@ -752,6 +788,7 @@
     </section>
   </main>
 
+  <script src="./assets/gdrive-sync.js"></script>
   <script>
     (function () {
       var SHARED_PREFIX = "/idbfs/ultrakill-web-shared";
@@ -1341,6 +1378,8 @@
         }).catch(function () { return {}; });
       }
 
+      var driveSync = null;
+
       function writePrefsJson(nextPrefs) {
         var slotIndex = Math.max(0, Math.min(4, Number(nextPrefs.selectedSaveSlot) || 0));
         var payload = new TextEncoder().encode(JSON.stringify(nextPrefs, null, 2));
@@ -1356,6 +1395,8 @@
             mode: 33206,
             contents: payload
           }, PREFS_KEY);
+        }).then(function () {
+          if (driveSync) driveSync.scheduleAutoSync();
         });
       }
 
@@ -2108,7 +2149,119 @@
           }
         );
 
+        renderCloudSettingsRows(list);
         updateStorageInfo();
+      }
+
+      function renderCloudSettingsRows(list) {
+        var cloudState = driveSync ? driveSync.getState() : {
+          clientIdConfigured: false,
+          clientId: "",
+          hasServerAuth: false,
+          connected: false,
+          syncing: false,
+          autoSync: true,
+          lastSyncAt: 0,
+          lastSummary: ""
+        };
+
+        addToggleRow(
+          list,
+          "Google Drive Auto-Sync",
+          "Sync saves automatically on launch and changes",
+          cloudState.autoSync,
+          function (v) {
+            if (driveSync) {
+              driveSync.setAutoSync(v);
+              if (v && cloudState.connected) {
+                driveSync.scheduleAutoSync(200);
+              }
+            }
+          }
+        );
+
+        var actionRow = document.createElement("div");
+        actionRow.className = "control-row";
+        var copy = document.createElement("div");
+        copy.className = "control-copy";
+        var nameEl = document.createElement("span");
+        nameEl.className = "control-name";
+        nameEl.textContent = "Google Drive Cloud Sync";
+        var hintEl = document.createElement("span");
+        hintEl.className = "control-hint";
+        if (cloudState.connected) {
+          var modeTag = cloudState.hasServerAuth ? "REFRESH TOKEN ACTIVE" : "CLIENT TOKEN";
+          hintEl.textContent = (cloudState.lastSummary || "CONNECTED") + " // " + modeTag;
+        } else {
+          hintEl.textContent = cloudState.clientIdConfigured
+            ? "Stores saves privately in Drive AppData"
+            : "Set GOOGLE_CLIENT_ID in Cloudflare env or below";
+        }
+        copy.appendChild(nameEl);
+        copy.appendChild(hintEl);
+
+        var btns = document.createElement("div");
+        btns.className = "action-group";
+        btns.style.flexWrap = "nowrap";
+        btns.style.flexShrink = "0";
+        if (cloudState.connected) {
+          var syncBtn = document.createElement("button");
+          syncBtn.type = "button";
+          syncBtn.className = "uk-btn";
+          syncBtn.disabled = cloudState.syncing;
+          syncBtn.textContent = cloudState.syncing ? "SYNCING..." : "SYNC NOW";
+          syncBtn.addEventListener("click", handleDriveSyncClick);
+          btns.appendChild(syncBtn);
+
+          var discBtn = document.createElement("button");
+          discBtn.type = "button";
+          discBtn.className = "uk-btn is-danger";
+          discBtn.textContent = "DISCONNECT";
+          discBtn.addEventListener("click", function () {
+            if (driveSync) {
+              driveSync.disconnect().then(function () {
+                setStatus("GOOGLE DRIVE DISCONNECTED.", false);
+              });
+            }
+          });
+          btns.appendChild(discBtn);
+        } else {
+          var connBtn = document.createElement("button");
+          connBtn.type = "button";
+          connBtn.className = "uk-btn";
+          connBtn.textContent = "CONNECT GOOGLE DRIVE";
+          connBtn.addEventListener("click", handleDriveConnectClick);
+          btns.appendChild(connBtn);
+        }
+
+        actionRow.appendChild(copy);
+        actionRow.appendChild(btns);
+        list.appendChild(actionRow);
+
+        if (!cloudState.hasServerAuth || !cloudState.clientIdConfigured) {
+          var idRow = document.createElement("div");
+          idRow.className = "control-row";
+          var idInput = document.createElement("input");
+          idInput.type = "text";
+          idInput.className = "uk-input";
+          idInput.placeholder = "GOOGLE OAUTH CLIENT ID (*.apps.googleusercontent.com)";
+          idInput.value = cloudState.clientId || "";
+          idInput.setAttribute("aria-label", "Google OAuth Client ID");
+
+          var saveIdBtn = document.createElement("button");
+          saveIdBtn.type = "button";
+          saveIdBtn.className = "uk-btn";
+          saveIdBtn.textContent = "SAVE ID";
+          saveIdBtn.addEventListener("click", function () {
+            if (driveSync) {
+              driveSync.setClientIdOverride(idInput.value);
+              setStatus(idInput.value.trim() ? "GOOGLE CLIENT ID SAVED." : "GOOGLE CLIENT ID CLEARED.", false);
+            }
+          });
+          idRow.appendChild(idInput);
+          idRow.appendChild(saveIdBtn);
+          list.appendChild(idRow);
+        }
       }
 
       async function updateStorageInfo() {
@@ -2272,6 +2425,7 @@
         }).then(function () {
           return reloadFromIdbfs();
         }).then(function () {
+          if (driveSync) driveSync.scheduleAutoSync();
           setStatus("SAVE ARCHIVE IMPORTED CLEANLY.", false);
         }).catch(function (err) {
           setStatus("IMPORT FAILED: " + (err && err.message ? err.message : "INVALID FILE"), true);
@@ -2279,23 +2433,35 @@
         ev.target.value = "";
       });
 
+      function deleteIdbfsByPrefix(prefix) {
+        var deletedKeys = [];
+        return withIdbfs("readwrite", function (store) {
+          return new Promise(function (resolve) {
+            var cur = store.openCursor();
+            cur.onsuccess = function (e) {
+              var cursor = e.target.result;
+              if (!cursor) { resolve(deletedKeys); return; }
+              if (typeof cursor.key === "string" && cursor.key.indexOf(prefix) === 0) {
+                if (cursor.value && cursor.value.mode !== 16895) {
+                  deletedKeys.push(cursor.key);
+                }
+                cursor.delete();
+              }
+              cursor.continue();
+            };
+          });
+        }).then(function () { return deletedKeys; });
+      }
+
       document.getElementById("btn-wipe").addEventListener("click", function () {
         var activeSlot = Math.max(0, Math.min(4, Number(state.prefs.selectedSaveSlot) || 0));
         confirmStep("wipe-slot", this, "CONFIRM WIPE SLOT " + (activeSlot + 1) + "?", async function () {
           var prefix = SAVES_DIR + "/Slot" + (activeSlot + 1) + "/";
-          await withIdbfs("readwrite", function (store) {
-            return new Promise(function (resolve) {
-              var cur = store.openCursor();
-              cur.onsuccess = function (e) {
-                var cursor = e.target.result;
-                if (!cursor) { resolve(); return; }
-                if (typeof cursor.key === "string" && cursor.key.indexOf(prefix) === 0) {
-                  cursor.delete();
-                }
-                cursor.continue();
-              };
-            });
-          });
+          var wiped = await deleteIdbfsByPrefix(prefix);
+          if (driveSync) {
+            driveSync.recordLocalWipe(wiped);
+            driveSync.scheduleAutoSync();
+          }
           await reloadFromIdbfs();
           setStatus("SLOT " + (activeSlot + 1) + " WIPED.", false);
         });
@@ -2335,26 +2501,146 @@
 
       document.getElementById("btn-wipe-all-idbfs").addEventListener("click", function () {
         confirmStep("wipe-all", this, "CONFIRM WIPE ALL?", async function () {
-          await withIdbfs("readwrite", function (store) {
-            return new Promise(function (resolve) {
-              var cur = store.openCursor();
-              cur.onsuccess = function (e) {
-                var cursor = e.target.result;
-                if (!cursor) { resolve(); return; }
-                if (typeof cursor.key === "string" && cursor.key.indexOf(SHARED_PREFIX) === 0) {
-                  cursor.delete();
-                }
-                cursor.continue();
-              };
-            });
-          });
+          var wiped = await deleteIdbfsByPrefix(SHARED_PREFIX);
+          if (driveSync) {
+            driveSync.recordLocalWipe(wiped);
+            driveSync.scheduleAutoSync();
+          }
           await reloadFromIdbfs();
           updateStorageInfo();
           setStatus("ALL SHARED SAVES & PREFS WIPED.", false);
         });
       });
 
-      reloadFromIdbfs();
+      function renderCloudDock() {
+        if (!driveSync) return;
+        var st = driveSync.getState();
+        var connBtn = document.getElementById("btn-cloud-connect");
+        var syncBtn = document.getElementById("btn-cloud-sync");
+        var autoBtn = document.getElementById("btn-cloud-autosync");
+        if (connBtn) {
+          if (st.connected) {
+            connBtn.textContent = "DRIVE: CONNECTED";
+            connBtn.classList.add("is-active");
+            connBtn.title = "Open Google Drive sync settings";
+          } else {
+            connBtn.textContent = "CONNECT GOOGLE DRIVE";
+            connBtn.classList.remove("is-active");
+            connBtn.title = "Connect Google Drive AppData sync";
+          }
+        }
+        if (syncBtn) {
+          syncBtn.hidden = !st.connected;
+          syncBtn.disabled = st.syncing;
+          syncBtn.textContent = st.syncing ? "SYNCING..." : "SYNC NOW";
+        }
+        if (autoBtn) {
+          autoBtn.hidden = !st.connected;
+          autoBtn.setAttribute("aria-checked", String(st.autoSync));
+          autoBtn.textContent = st.autoSync ? "AUTO-SYNC: ON" : "AUTO-SYNC: OFF";
+        }
+        if (state.view === "settings") {
+          renderSettingsView();
+        }
+        fitToViewport();
+      }
+
+      async function handleDriveConnectClick() {
+        if (!driveSync) return;
+        var st = driveSync.getState();
+        if (st.connected) {
+          showView("settings");
+          return;
+        }
+        if (!st.clientIdConfigured) {
+          showView("settings");
+          setStatus("CONFIGURE GOOGLE CLIENT ID FIRST.", true);
+          return;
+        }
+        try {
+          setStatus("AUTHORIZING GOOGLE DRIVE...", false);
+          var res = await driveSync.connect();
+          setStatus("GOOGLE DRIVE CONNECTED // " + (res && res.summary ? res.summary : "READY"), false);
+        } catch (err) {
+          setStatus("DRIVE CONNECT FAILED: " + (err && err.message ? err.message : "ERROR"), true);
+        }
+      }
+
+      async function handleDriveSyncClick() {
+        if (!driveSync) return;
+        try {
+          setStatus("SYNCING SAVES WITH GOOGLE DRIVE...", false);
+          var res = await driveSync.syncNow({ reason: "manual" });
+          setStatus("DRIVE " + (res && res.summary ? res.summary : "SYNCED"), false);
+        } catch (err) {
+          var msg = err && err.message ? err.message : "SYNC FAILED";
+          setStatus(msg.toUpperCase(), true);
+        }
+      }
+
+      document.getElementById("btn-cloud-connect").addEventListener("click", handleDriveConnectClick);
+      document.getElementById("btn-cloud-sync").addEventListener("click", handleDriveSyncClick);
+      document.getElementById("btn-cloud-autosync").addEventListener("click", function () {
+        if (!driveSync) return;
+        var next = !driveSync.getState().autoSync;
+        driveSync.setAutoSync(next);
+        if (next) driveSync.scheduleAutoSync(200);
+        setStatus("GOOGLE DRIVE AUTO-SYNC " + (next ? "ENABLED." : "DISABLED."), false);
+      });
+
+      function collectParentDirs(fullPath) {
+        var dirs = [SHARED_PREFIX, PREFS_DIR, SAVES_DIR];
+        if (!fullPath || fullPath.indexOf(SHARED_PREFIX + "/") !== 0) return dirs;
+        var parts = fullPath.slice(SHARED_PREFIX.length + 1).split("/");
+        var acc = SHARED_PREFIX;
+        for (var i = 0; i < parts.length - 1; i += 1) {
+          acc += "/" + parts[i];
+          dirs.push(acc);
+        }
+        return dirs;
+      }
+
+      if (window.UltrakillDriveSync) {
+        driveSync = window.UltrakillDriveSync.createController({
+          sharedPrefix: SHARED_PREFIX,
+          readSharedEntries: readAllSharedEntries,
+          applyRemoteWrites: function (writes) {
+            return withIdbfs("readwrite", function (store) {
+              var seenDirs = {};
+              var dirs = [];
+              writes.forEach(function (w) {
+                collectParentDirs(w.path).forEach(function (d) {
+                  if (!seenDirs[d]) {
+                    seenDirs[d] = true;
+                    dirs.push(d);
+                  }
+                });
+              });
+              ensureDirEntries(store, dirs);
+              writes.forEach(function (w) {
+                store.put({
+                  timestamp: w.timestamp || new Date(),
+                  mode: w.mode || 33206,
+                  contents: w.contents
+                }, w.path);
+              });
+            });
+          },
+          onDataUpdated: reloadFromIdbfs,
+          onStateChange: function (cloudState, evType, detail) {
+            renderCloudDock();
+            if (evType === "sync_done" && detail && detail.downloaded > 0) {
+              setStatus("PULLED " + detail.downloaded + " NEWER SAVE FILE(S) FROM GOOGLE DRIVE.", false);
+            } else if (evType === "sync_error" && detail && detail.error && detail.error.needsReconnect) {
+              setStatus(detail.error.message.toUpperCase(), true);
+            }
+          }
+        });
+      }
+
+      reloadFromIdbfs().then(function () {
+        if (driveSync) return driveSync.init();
+      });
       checkChapterBuilds();
     })();
   </script>
