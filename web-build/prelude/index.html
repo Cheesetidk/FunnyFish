@@ -565,26 +565,6 @@
         }
       }
 
-      function exitFullscreenSafe() {
-        fullscreenRequestPending = false;
-        if (!getFullscreenElement()) {
-          return;
-        }
-        var exitFs = document.exitFullscreen ||
-          document.webkitExitFullscreen ||
-          document.mozCancelFullScreen ||
-          document.msExitFullscreen;
-        if (typeof exitFs !== "function") {
-          return;
-        }
-        try {
-          var exitResult = exitFs.call(document);
-          if (exitResult && typeof exitResult.then === "function") {
-            exitResult.then(syncCaptureStatus).catch(syncCaptureStatus);
-          }
-        } catch (_) {}
-      }
-
       function syncCanvasBackingSize(dispatchResizeIfChanged) {
         if (!window.unityInstance || !canvas) {
           return false;
@@ -646,7 +626,6 @@
         }
         exitPointerLockSafe();
         unlockKeyboardSafe();
-        exitFullscreenSafe();
         syncCaptureStatus();
       }
 
