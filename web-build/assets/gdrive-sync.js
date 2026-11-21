@@ -16,7 +16,33 @@
   var SETTINGS_KEY = "ultrakill.gdrive.settings.v1";
   var LEDGER_KEY = "ultrakill.gdrive.syncMeta.v1";
   var CLIENT_ID_OVERRIDE_KEY = "ultrakill.gdrive.clientId.v1";
+  var SESSION_TOKEN_KEY = "ultrakill.gdrive.sessionToken.v1";
   var TOKEN_REFRESH_SKEW_MS = 120 * 1000;
+
+  function loadSessionToken() {
+    try {
+      var raw = sessionStorage.getItem(SESSION_TOKEN_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.token === "string" && parsed.token && typeof parsed.expiresAt === "number") {
+        if (Date.now() < (parsed.expiresAt - TOKEN_REFRESH_SKEW_MS)) {
+          return parsed;
+        }
+      }
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    } catch (_) {}
+    return null;
+  }
+
+  function saveSessionToken(token, expiresAt) {
+    try {
+      if (token && expiresAt) {
+        sessionStorage.setItem(SESSION_TOKEN_KEY, JSON.stringify({ token: token, expiresAt: expiresAt }));
+      } else {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      }
+    } catch (_) {}
+  }
 
   function loadSettings() {
     var defaults = {
@@ -129,12 +155,14 @@
   function createDriveSyncController(options) {
     var opts = options || {};
     var settings = loadSettings();
-    var accessToken = "";
-    var tokenExpiresAt = 0;
+    var cachedSession = loadSessionToken();
+    var accessToken = cachedSession ? cachedSession.token : "";
+    var tokenExpiresAt = cachedSession ? cachedSession.expiresAt : 0;
     var serverConfig = { probed: false, hasServerAuth: false, clientId: "", connected: false };
     var gsiPromise = null;
     var activeSyncPromise = null;
     var isSyncing = false;
+    var currentSyncInteractive = false;
     var silentRefreshPromise = null;
     var autoSyncTimer = null;
 
@@ -255,6 +283,7 @@
       accessToken = token || "";
       var ttlMs = Math.max(60, Number(expiresInSec) || 3600) * 1000;
       tokenExpiresAt = accessToken ? (Date.now() + ttlMs) : 0;
+      saveSessionToken(accessToken, tokenExpiresAt);
       if (accessToken) {
         settings.connected = true;
         saveSettings(settings);
@@ -366,7 +395,7 @@
       return accessToken;
     }
 
-    async function ensureAccessToken(forceRefresh) {
+    async function ensureAccessToken(forceRefresh, allowPopup) {
       if (!forceRefresh && accessToken && Date.now() < (tokenExpiresAt - TOKEN_REFRESH_SKEW_MS)) {
         return accessToken;
       }
@@ -375,11 +404,10 @@
       }
       silentRefreshPromise = (async function () {
         await probeServerAuth();
-        if (serverConfig.hasServerAuth) {
+        if (serverConfig.hasServerAuth && serverConfig.connected) {
           try {
             return await refreshViaServer();
           } catch (err) {
-            // If refresh token cookie was invalidated/revoked, fall through to silent GIS only if not server-revoked
             if (err && (err.code === "no_refresh_token" || err.code === "invalid_grant")) {
               serverConfig.connected = false;
             } else {
@@ -387,7 +415,13 @@
             }
           }
         }
-        // Fallback: silent token refresh via GIS (`prompt: ""`) when already authorized client-side
+        if (!allowPopup) {
+          var noPopupErr = new Error("Google Drive session needs reconnect — click Sync Now.");
+          noPopupErr.code = "needs_user_click";
+          noPopupErr.needsReconnect = true;
+          throw noPopupErr;
+        }
+        // Only open GIS auth popup when triggered directly by a user click
         return requestTokenInteractiveViaGis("");
       })().finally(function () {
         silentRefreshPromise = null;
@@ -396,14 +430,13 @@
     }
 
     async function driveFetch(url, fetchOpts, retried) {
-      var token = await ensureAccessToken(Boolean(retried));
+      var token = await ensureAccessToken(Boolean(retried), currentSyncInteractive);
       var headers = Object.assign({}, (fetchOpts && fetchOpts.headers) || {}, {
         Authorization: "Bearer " + token,
       });
       var resp = await fetch(url, Object.assign({}, fetchOpts || {}, { headers: headers }));
       if (resp.status === 401 && !retried) {
-        accessToken = "";
-        tokenExpiresAt = 0;
+        setToken("", 0);
         return driveFetch(url, fetchOpts, true);
       }
       return resp;
@@ -520,8 +553,7 @@
 
     async function disconnect() {
       var tok = accessToken;
-      accessToken = "";
-      tokenExpiresAt = 0;
+      setToken("", 0);
       settings.connected = false;
       settings.lastSummary = "";
       saveSettings(settings);
@@ -546,6 +578,7 @@
         throw new Error("Google Drive is not connected.");
       }
       isSyncing = true;
+      currentSyncInteractive = Boolean(syncOpts && syncOpts.interactive);
       notify("sync_start", syncOpts);
 
       try {
@@ -734,17 +767,18 @@
           summary: settings.lastSummary,
         };
         isSyncing = false;
+        currentSyncInteractive = false;
         notify("sync_done", result);
         return result;
       } catch (err) {
         isSyncing = false;
+        currentSyncInteractive = false;
         if (err && (err.code === "no_refresh_token" || err.code === "invalid_grant" || err.code === "consent_required" || err.code === "interaction_required")) {
-          accessToken = "";
-          tokenExpiresAt = 0;
+          setToken("", 0);
           err = new Error("Google Drive session expired — click Connect Google Drive to re-authorize.");
           err.needsReconnect = true;
         }
-        notify("sync_error", { error: err });
+        notify("sync_error", { error: err, silent: Boolean(err && err.code === "needs_user_click") });
         throw err;
       }
     }
@@ -755,6 +789,7 @@
       }
       activeSyncPromise = runSync(syncOpts || {}).finally(function () {
         isSyncing = false;
+        currentSyncInteractive = false;
         activeSyncPromise = null;
       });
       return activeSyncPromise;
@@ -795,6 +830,8 @@
         clientIdConfigured: Boolean(clientId),
         clientId: clientId,
         hasServerAuth: serverConfig.hasServerAuth,
+        hasRefreshCookie: Boolean(serverConfig.connected),
+        hasSessionToken: Boolean(accessToken && Date.now() < (tokenExpiresAt - TOKEN_REFRESH_SKEW_MS)),
         connected: Boolean(settings.connected || serverConfig.connected),
         syncing: isSyncing,
         autoSync: settings.autoSync,

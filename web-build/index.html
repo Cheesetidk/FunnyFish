@@ -2198,7 +2198,9 @@
         var hintEl = document.createElement("span");
         hintEl.className = "control-hint";
         if (cloudState.connected) {
-          var modeTag = cloudState.hasServerAuth ? "REFRESH TOKEN ACTIVE" : "CLIENT TOKEN";
+          var modeTag = cloudState.hasRefreshCookie
+            ? "REFRESH COOKIE ACTIVE"
+            : (cloudState.hasSessionToken ? "1HR TAB CACHE" : "RECONNECT ON SYNC");
           hintEl.textContent = (cloudState.lastSummary || "CONNECTED") + " // " + modeTag;
         } else {
           hintEl.textContent = cloudState.clientIdConfigured
@@ -2578,7 +2580,7 @@
         if (!driveSync) return;
         try {
           setStatus("SYNCING SAVES WITH GOOGLE DRIVE...", false);
-          var res = await driveSync.syncNow({ reason: "manual" });
+          var res = await driveSync.syncNow({ reason: "manual", interactive: true });
           setStatus("DRIVE " + (res && res.summary ? res.summary : "SYNCED"), false);
         } catch (err) {
           var msg = err && err.message ? err.message : "SYNC FAILED";
