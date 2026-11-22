@@ -1798,6 +1798,12 @@
         "rock0", "rock1", "rock2", "rock3"
       ];
 
+      function clampPrefInt(val, minVal, maxVal, fallback) {
+        var n = (val !== undefined && val !== null && val !== "") ? Number(val) : NaN;
+        if (!isFinite(n)) n = fallback;
+        return Math.max(minVal, Math.min(maxVal, Math.floor(n)));
+      }
+
       function parsePrefsFromEntries(entries) {
         var prefs = Object.assign({}, DEFAULT_PREFS);
         var prefsEntry = entries && entries[PREFS_KEY];
@@ -1861,6 +1867,21 @@
           }
         });
 
+        // Also derive minimum campaign unlock floor from completed lvl{N}progress.bepis ranks
+        // so beaten chapters/levels stay unlocked even if difficulty{d}progress.bepis lagged behind.
+        Object.keys(ranks).forEach(function (numKey) {
+          var lvlNum = Number(numKey);
+          var rd = ranks[numKey];
+          if (!rd || !Array.isArray(rd.ranks) || lvlNum < 1 || lvlNum > 33) return;
+          if (rd.levelNumber !== undefined && rd.levelNumber !== lvlNum) return;
+          for (var d = diff; d <= 5; d++) {
+            var r = rd.ranks[d];
+            if (r !== undefined && r >= 0 && lvlNum + 1 > maxProgress) {
+              maxProgress = lvlNum + 1;
+            }
+          }
+        });
+
         var cyberEntry = entries[slotPrefix + "cybergrindhighscore.bepis"];
         var cyber = cyberEntry && cyberEntry.contents ? parseNRBF(new Uint8Array(cyberEntry.contents)) : null;
 
@@ -1897,8 +1918,8 @@
 
       function summarizeSaveSnapshot(entries, fallbackMs) {
         var prefs = parsePrefsFromEntries(entries);
-        var slotIdx = Math.max(0, Math.min(4, Number(prefs.selectedSaveSlot) || 0));
-        var diff = Math.max(0, Math.min(5, Number(prefs.difficulty) || 2));
+        var slotIdx = clampPrefInt(prefs.selectedSaveSlot, 0, 4, 0);
+        var diff = clampPrefInt(prefs.difficulty, 0, 5, 2);
         var probe = parseSlotStatsFromEntries(entries, slotIdx, diff);
         if (!probe.slotHasFiles[slotIdx]) {
           var bestIdx = -1;
@@ -2024,8 +2045,8 @@
         var entries = await readAllSharedEntries();
         var prefs = parsePrefsFromEntries(entries);
         state.prefs = prefs;
-        var slotIdx = Math.max(0, Math.min(4, Number(prefs.selectedSaveSlot) || 0));
-        var diff = Math.max(0, Math.min(5, Number(prefs.difficulty) || 2));
+        var slotIdx = clampPrefInt(prefs.selectedSaveSlot, 0, 4, 0);
+        var diff = clampPrefInt(prefs.difficulty, 0, 5, 2);
         state.slotStats = parseSlotStatsFromEntries(entries, slotIdx, diff);
         renderAll();
       }
