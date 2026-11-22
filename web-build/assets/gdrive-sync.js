@@ -616,153 +616,305 @@
         Object.keys(localFiles).forEach(function (p) { allPaths[p] = true; });
         Object.keys(remoteFiles).forEach(function (p) { allPaths[p] = true; });
 
+        var isBepisPath = function (p) {
+          return /\/Saves\/.*\.bepis$/i.test(p);
+        };
+        var getRemoteTimes = function (remote) {
+          var rProps = (remote && remote.appProperties) || {};
+          var driveMs = Date.parse((remote && remote.modifiedTime) || "") || 0;
+          var clientMs = Number(rProps.clientMtimeMs) || 0;
+          return {
+            props: rProps,
+            sha: rProps.sha256 || "",
+            driveMs: driveMs,
+            clientMs: clientMs,
+            effectiveMs: Math.max(driveMs, clientMs),
+          };
+        };
+
         var uploaded = 0;
         var downloaded = 0;
         var deletedRemote = 0;
+        var deletedLocal = 0;
         var unchanged = 0;
         var localWrites = [];
+        var localDeletes = [];
 
         var pathList = Object.keys(allPaths).sort();
+        var plan = [];
+        var localHasBepis = false;
+        var remoteHasBepis = false;
+        var bepisConflicts = 0;
+        var bepisUploads = 0;
+        var bepisDownloads = 0;
+
         for (var pi = 0; pi < pathList.length; pi += 1) {
           var path = pathList[pi];
           var local = localFiles[path] || null;
           var remote = remoteFiles[path] || null;
           var prev = nextLedger.files[path] || null;
+          var isBepis = isBepisPath(path);
+          if (isBepis && local) localHasBepis = true;
+          if (isBepis && remote) remoteHasBepis = true;
 
           if (local && remote) {
-            var remoteProps = remote.appProperties || {};
-            var remoteSha = remoteProps.sha256 || "";
-            var remoteDriveMs = Date.parse(remote.modifiedTime || "") || 0;
-            var remoteClientMs = Number(remoteProps.clientMtimeMs) || 0;
-            var effectiveRemoteMs = Math.max(remoteDriveMs, remoteClientMs);
-
-            if (remoteSha && remoteSha === local.sha256) {
-              nextLedger.files[path] = {
-                driveId: remote.id,
-                sha256: local.sha256,
-                localMtimeMs: local.mtimeMs,
-                driveMtimeMs: remoteDriveMs,
-              };
-              unchanged += 1;
+            var rt = getRemoteTimes(remote);
+            if (rt.sha && rt.sha === local.sha256) {
+              plan.push({ path: path, action: "unchanged", local: local, remote: remote, rt: rt });
               continue;
             }
-
             var localChangedSinceSync = !prev ||
               (local.sha256 !== prev.sha256) ||
               (local.mtimeMs > (prev.localMtimeMs || 0) + 1000);
             var remoteChangedSinceSync = !prev ||
-              (remoteSha && remoteSha !== prev.sha256) ||
-              (remoteDriveMs > (prev.driveMtimeMs || 0) + 1000);
+              (rt.sha && rt.sha !== prev.sha256) ||
+              (rt.driveMs > (prev.driveMtimeMs || 0) + 1000);
 
             if (!localChangedSinceSync && !remoteChangedSinceSync && prev) {
-              unchanged += 1;
-              continue;
-            }
-
-            var shouldUpload;
-            if (localChangedSinceSync && !remoteChangedSinceSync) {
-              shouldUpload = true;
+              plan.push({ path: path, action: "unchanged", local: local, remote: remote, rt: rt });
+            } else if (localChangedSinceSync && !remoteChangedSinceSync) {
+              if (isBepis) bepisUploads += 1;
+              plan.push({ path: path, action: "upload", local: local, remote: remote, rt: rt });
             } else if (remoteChangedSinceSync && !localChangedSinceSync) {
-              shouldUpload = false;
+              if (isBepis) bepisDownloads += 1;
+              plan.push({ path: path, action: "download", local: local, remote: remote, rt: rt });
             } else {
-              // Both changed or connecting fresh device: strictly compare local timestamp vs Drive modifiedTime
-              shouldUpload = local.mtimeMs >= remoteDriveMs;
+              if (isBepis) bepisConflicts += 1;
+              plan.push({ path: path, action: "conflict", local: local, remote: remote, rt: rt });
             }
+          } else if (local && !remote) {
+            if (isBepis) bepisUploads += 1;
+            plan.push({ path: path, action: "upload_new", local: local, remote: null, rt: null });
+          } else if (!local && remote) {
+            var rtOnly = getRemoteTimes(remote);
+            var wipedAt = nextLedger.deleted[path] || 0;
+            if (wipedAt && rtOnly.driveMs <= wipedAt) {
+              plan.push({ path: path, action: "delete_remote", local: null, remote: remote, rt: rtOnly });
+            } else {
+              if (isBepis) bepisDownloads += 1;
+              plan.push({ path: path, action: "download_new", local: null, remote: remote, rt: rtOnly });
+            }
+          }
+        }
 
-            if (shouldUpload) {
-              var upRes = await uploadFileToDrive(path, local, remote, local.sha256);
-              nextLedger.files[path] = {
+        var hasSaveConflict = Boolean(
+          typeof opts.resolveConflict === "function" &&
+          localHasBepis &&
+          remoteHasBepis &&
+          (bepisConflicts > 0 || (bepisUploads > 0 && bepisDownloads > 0))
+        );
+
+        var prefetchedRemoteBytes = {};
+        var resolution = "";
+
+        if (hasSaveConflict) {
+          notify("sync_conflict_loading");
+          var remoteSnapshot = {};
+          var localLatestMs = 0;
+          var remoteLatestMs = 0;
+
+          for (var si = 0; si < pathList.length; si += 1) {
+            var sp = pathList[si];
+            var lEntry = localFiles[sp] || null;
+            var rEntry = remoteFiles[sp] || null;
+            if (lEntry && (isBepisPath(sp) || !localHasBepis)) {
+              if (lEntry.mtimeMs > localLatestMs) localLatestMs = lEntry.mtimeMs;
+            }
+            if (rEntry) {
+              var rInfo = getRemoteTimes(rEntry);
+              if (isBepisPath(sp) || !remoteHasBepis) {
+                if (rInfo.effectiveMs > remoteLatestMs) remoteLatestMs = rInfo.effectiveMs;
+              }
+              var rBytes = null;
+              if (lEntry && rInfo.sha && rInfo.sha === lEntry.sha256) {
+                rBytes = lEntry.contents;
+              } else {
+                rBytes = await downloadFileFromDrive(rEntry);
+              }
+              prefetchedRemoteBytes[sp] = rBytes;
+              remoteSnapshot[sp] = {
+                mode: Number(rInfo.props.mode) || 33206,
+                timestamp: new Date(rInfo.effectiveMs || Date.now()),
+                mtimeMs: rInfo.effectiveMs,
+                contents: rBytes,
+                sha256: rInfo.sha || (await sha256Hex(rBytes)),
+              };
+            }
+          }
+
+          resolution = await opts.resolveConflict({
+            localFiles: localFiles,
+            remoteFiles: remoteSnapshot,
+            localLatestMs: localLatestMs,
+            remoteLatestMs: remoteLatestMs,
+          });
+
+          if (resolution !== "local" && resolution !== "cloud") {
+            settings.lastSummary = "CONFLICT PENDING (CHOOSE SAVE)";
+            saveSettings(settings);
+            isSyncing = false;
+            currentSyncInteractive = false;
+            var cancelledResult = {
+              cancelled: true,
+              uploaded: 0,
+              downloaded: 0,
+              deletedRemote: 0,
+              deletedLocal: 0,
+              unchanged: 0,
+              summary: settings.lastSummary,
+            };
+            notify("sync_conflict_cancelled", cancelledResult);
+            return cancelledResult;
+          }
+        }
+
+        if (resolution === "local") {
+          for (var li = 0; li < plan.length; li += 1) {
+            var itemL = plan[li];
+            if (itemL.local && itemL.remote && itemL.action === "unchanged") {
+              nextLedger.files[itemL.path] = {
+                driveId: itemL.remote.id,
+                sha256: itemL.local.sha256,
+                localMtimeMs: itemL.local.mtimeMs,
+                driveMtimeMs: itemL.rt.driveMs,
+              };
+              unchanged += 1;
+            } else if (itemL.local) {
+              delete nextLedger.deleted[itemL.path];
+              var upLocalRes = await uploadFileToDrive(itemL.path, itemL.local, itemL.remote, itemL.local.sha256);
+              nextLedger.files[itemL.path] = {
+                driveId: upLocalRes.id,
+                sha256: itemL.local.sha256,
+                localMtimeMs: itemL.local.mtimeMs,
+                driveMtimeMs: Date.parse(upLocalRes.modifiedTime || "") || Date.now(),
+              };
+              uploaded += 1;
+            } else if (itemL.remote) {
+              await deleteFileFromDrive(itemL.remote);
+              delete nextLedger.files[itemL.path];
+              deletedRemote += 1;
+            }
+          }
+        } else if (resolution === "cloud") {
+          for (var ci = 0; ci < plan.length; ci += 1) {
+            var itemC = plan[ci];
+            if (itemC.local && itemC.remote && itemC.action === "unchanged") {
+              delete nextLedger.deleted[itemC.path];
+              nextLedger.files[itemC.path] = {
+                driveId: itemC.remote.id,
+                sha256: itemC.local.sha256,
+                localMtimeMs: itemC.local.mtimeMs,
+                driveMtimeMs: itemC.rt.driveMs,
+              };
+              unchanged += 1;
+            } else if (itemC.remote) {
+              delete nextLedger.deleted[itemC.path];
+              var cloudBytes = prefetchedRemoteBytes[itemC.path] || await downloadFileFromDrive(itemC.remote);
+              var cloudSha = await sha256Hex(cloudBytes);
+              var cloudTs = itemC.rt.effectiveMs || Date.now();
+              localWrites.push({
+                path: itemC.path,
+                mode: Number(itemC.rt.props.mode) || 33206,
+                timestamp: new Date(cloudTs),
+                contents: cloudBytes,
+              });
+              nextLedger.files[itemC.path] = {
+                driveId: itemC.remote.id,
+                sha256: cloudSha,
+                localMtimeMs: cloudTs,
+                driveMtimeMs: itemC.rt.driveMs,
+              };
+              downloaded += 1;
+            } else if (itemC.local) {
+              localDeletes.push(itemC.path);
+              delete nextLedger.files[itemC.path];
+              nextLedger.deleted[itemC.path] = Date.now();
+              deletedLocal += 1;
+            }
+          }
+        } else {
+          for (var ai = 0; ai < plan.length; ai += 1) {
+            var item = plan[ai];
+            if (item.action === "unchanged") {
+              if (item.rt && item.rt.sha) {
+                nextLedger.files[item.path] = {
+                  driveId: item.remote.id,
+                  sha256: item.local.sha256,
+                  localMtimeMs: item.local.mtimeMs,
+                  driveMtimeMs: item.rt.driveMs,
+                };
+              }
+              unchanged += 1;
+            } else if (
+              item.action === "upload" ||
+              item.action === "upload_new" ||
+              (item.action === "conflict" && item.local.mtimeMs >= item.rt.driveMs)
+            ) {
+              var upRes = await uploadFileToDrive(item.path, item.local, item.remote, item.local.sha256);
+              nextLedger.files[item.path] = {
                 driveId: upRes.id,
-                sha256: local.sha256,
-                localMtimeMs: local.mtimeMs,
+                sha256: item.local.sha256,
+                localMtimeMs: item.local.mtimeMs,
                 driveMtimeMs: Date.parse(upRes.modifiedTime || "") || Date.now(),
               };
               uploaded += 1;
+            } else if (item.action === "delete_remote") {
+              await deleteFileFromDrive(item.remote);
+              delete nextLedger.files[item.path];
+              deletedRemote += 1;
             } else {
-              var dlBytes = await downloadFileFromDrive(remote);
+              delete nextLedger.deleted[item.path];
+              var dlBytes = await downloadFileFromDrive(item.remote);
               var dlSha = await sha256Hex(dlBytes);
-              var appliedTs = effectiveRemoteMs || Date.now();
+              var appliedTs = item.rt.effectiveMs || Date.now();
               localWrites.push({
-                path: path,
-                mode: Number(remoteProps.mode) || 33206,
+                path: item.path,
+                mode: Number(item.rt.props.mode) || 33206,
                 timestamp: new Date(appliedTs),
                 contents: dlBytes,
               });
-              nextLedger.files[path] = {
-                driveId: remote.id,
+              nextLedger.files[item.path] = {
+                driveId: item.remote.id,
                 sha256: dlSha,
                 localMtimeMs: appliedTs,
-                driveMtimeMs: remoteDriveMs,
-              };
-              downloaded += 1;
-            }
-          } else if (local && !remote) {
-            var newUp = await uploadFileToDrive(path, local, null, local.sha256);
-            nextLedger.files[path] = {
-              driveId: newUp.id,
-              sha256: local.sha256,
-              localMtimeMs: local.mtimeMs,
-              driveMtimeMs: Date.parse(newUp.modifiedTime || "") || Date.now(),
-            };
-            uploaded += 1;
-          } else if (!local && remote) {
-            var rProps = remote.appProperties || {};
-            var rDriveMs = Date.parse(remote.modifiedTime || "") || 0;
-            var rClientMs = Number(rProps.clientMtimeMs) || 0;
-            var rEffMs = Math.max(rDriveMs, rClientMs);
-            var wipedAt = nextLedger.deleted[path] || 0;
-
-            if (wipedAt && rDriveMs <= wipedAt) {
-              await deleteFileFromDrive(remote);
-              delete nextLedger.files[path];
-              deletedRemote += 1;
-            } else {
-              delete nextLedger.deleted[path];
-              var bytesOnlyRemote = await downloadFileFromDrive(remote);
-              var shaOnlyRemote = await sha256Hex(bytesOnlyRemote);
-              var writeTs = rEffMs || Date.now();
-              localWrites.push({
-                path: path,
-                mode: Number(rProps.mode) || 33206,
-                timestamp: new Date(writeTs),
-                contents: bytesOnlyRemote,
-              });
-              nextLedger.files[path] = {
-                driveId: remote.id,
-                sha256: shaOnlyRemote,
-                localMtimeMs: writeTs,
-                driveMtimeMs: rDriveMs,
+                driveMtimeMs: item.rt.driveMs,
               };
               downloaded += 1;
             }
           }
         }
 
+        if (localDeletes.length > 0 && typeof opts.deleteLocalPaths === "function") {
+          await opts.deleteLocalPaths(localDeletes);
+        }
         if (localWrites.length > 0) {
           await opts.applyRemoteWrites(localWrites);
         }
 
         saveLedger(nextLedger);
         settings.lastSyncAt = Date.now();
-        if (uploaded === 0 && downloaded === 0 && deletedRemote === 0) {
+        if (uploaded === 0 && downloaded === 0 && deletedRemote === 0 && deletedLocal === 0) {
           settings.lastSummary = "UP TO DATE (" + unchanged + " FILES)";
         } else {
           var parts = [];
           if (downloaded > 0) parts.push(downloaded + " DOWN");
           if (uploaded > 0) parts.push(uploaded + " UP");
-          if (deletedRemote > 0) parts.push(deletedRemote + " REMOVED");
+          if (deletedRemote > 0) parts.push(deletedRemote + " CLOUD REM");
+          if (deletedLocal > 0) parts.push(deletedLocal + " LOCAL REM");
           settings.lastSummary = "SYNCED (" + parts.join(", ") + ")";
         }
         saveSettings(settings);
 
-        if (localWrites.length > 0 && typeof opts.onDataUpdated === "function") {
+        if ((localWrites.length > 0 || localDeletes.length > 0) && typeof opts.onDataUpdated === "function") {
           await opts.onDataUpdated();
         }
 
         var result = {
+          resolution: resolution || "auto",
           uploaded: uploaded,
           downloaded: downloaded,
           deletedRemote: deletedRemote,
+          deletedLocal: deletedLocal,
           unchanged: unchanged,
           summary: settings.lastSummary,
         };

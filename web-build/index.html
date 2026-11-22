@@ -665,6 +665,191 @@
       display: none;
     }
 
+    dialog.conflict-dialog {
+      margin: auto;
+      width: min(740px, calc(100vw - 24px));
+      max-width: 100%;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      padding: 16px;
+      border: 2px solid var(--uk-ink);
+      background: var(--uk-bg);
+      color: var(--uk-ink);
+      font-family: var(--uk-font);
+      border-radius: 0;
+    }
+
+    dialog.conflict-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.88);
+    }
+
+    .conflict-head {
+      border-bottom: 2px solid var(--uk-ink);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .conflict-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .conflict-sub {
+      margin: 6px 0 0;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      letter-spacing: 0.05em;
+      color: var(--uk-muted);
+      text-transform: uppercase;
+    }
+
+    .conflict-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .conflict-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .conflict-card {
+      border: 2px solid #555555;
+      background: var(--uk-surface);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .conflict-card.is-recommended {
+      border-color: var(--uk-gold);
+    }
+
+    .conflict-card-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 1px solid #3a3a3a;
+      padding-bottom: 8px;
+    }
+
+    .conflict-card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .conflict-card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .conflict-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .conflict-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border: 1px solid var(--uk-ink);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .conflict-badge.is-latest {
+      border-color: var(--uk-gold);
+      background: var(--uk-gold);
+      color: #000000;
+    }
+
+    .conflict-badge.is-progress {
+      border-color: var(--uk-ink);
+      background: var(--uk-ink);
+      color: #000000;
+    }
+
+    .conflict-meta-line {
+      font-size: 0.72rem;
+      color: var(--uk-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .conflict-stats {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .conflict-stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px dotted #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    .conflict-stat-label {
+      color: var(--uk-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .conflict-stat-val {
+      color: var(--uk-ink);
+      font-weight: 700;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .conflict-stat-val.is-gold {
+      color: var(--uk-gold);
+    }
+
+    .conflict-choose-btn {
+      width: 100%;
+      margin-top: auto;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+    }
+
+    .conflict-card.is-recommended .conflict-choose-btn {
+      border-color: var(--uk-gold);
+    }
+
+    .conflict-card.is-recommended .conflict-choose-btn:hover {
+      background: var(--uk-gold);
+      color: #000000;
+    }
+
+    .conflict-foot {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .uk-row, .uk-btn, .diff-trigger, .slot-btn, .toggle-btn {
         transition: none;
@@ -795,6 +980,40 @@
       </div>
     </section>
   </main>
+
+  <dialog id="conflict-dialog" class="conflict-dialog" aria-labelledby="conflict-dialog-title">
+    <div class="conflict-head">
+      <h2 class="conflict-title" id="conflict-dialog-title">-- CLOUD SAVE CONFLICT --</h2>
+      <p class="conflict-sub">LOCAL AND GOOGLE DRIVE SAVES DIFFER. SELECT WHICH SAVE TO KEEP. THE OTHER WILL BE OVERWRITTEN.</p>
+    </div>
+    <div class="conflict-grid">
+      <section class="conflict-card" id="conflict-card-local" aria-label="Local Save">
+        <div class="conflict-card-head">
+          <div class="conflict-card-title-row">
+            <span class="conflict-card-title">LOCAL SAVE</span>
+            <div class="conflict-badges" id="conflict-badges-local"></div>
+          </div>
+          <div class="conflict-meta-line" id="conflict-meta-local">THIS BROWSER</div>
+        </div>
+        <ul class="conflict-stats" id="conflict-stats-local"></ul>
+        <button type="button" class="uk-btn conflict-choose-btn" id="btn-conflict-local">KEEP LOCAL SAVE</button>
+      </section>
+      <section class="conflict-card" id="conflict-card-cloud" aria-label="Cloud Save">
+        <div class="conflict-card-head">
+          <div class="conflict-card-title-row">
+            <span class="conflict-card-title">CLOUD SAVE</span>
+            <div class="conflict-badges" id="conflict-badges-cloud"></div>
+          </div>
+          <div class="conflict-meta-line" id="conflict-meta-cloud">GOOGLE DRIVE</div>
+        </div>
+        <ul class="conflict-stats" id="conflict-stats-cloud"></ul>
+        <button type="button" class="uk-btn conflict-choose-btn" id="btn-conflict-cloud">USE CLOUD SAVE</button>
+      </section>
+    </div>
+    <div class="conflict-foot">
+      <button type="button" class="uk-btn" id="btn-conflict-cancel">DECIDE LATER</button>
+    </div>
+  </dialog>
 
   <script src="./assets/gdrive-sync.js"></script>
   <script>
@@ -1571,12 +1790,17 @@
         return "./" + chapterId + "/?scene=" + encodeURIComponent(targetScene);
       }
 
-      async function reloadFromIdbfs() {
-        var entries = await readAllSharedEntries();
+      var WEAPON_GEAR_FIELDS = [
+        "rev0", "rev1", "rev2", "rev3", "revalt",
+        "sho0", "sho1", "sho2", "sho3", "shoalt",
+        "nai0", "nai1", "nai2", "nai3", "naialt",
+        "rai0", "rai1", "rai2", "rai3",
+        "rock0", "rock1", "rock2", "rock3"
+      ];
 
-        // Parse Prefs.json
+      function parsePrefsFromEntries(entries) {
         var prefs = Object.assign({}, DEFAULT_PREFS);
-        var prefsEntry = entries[PREFS_KEY];
+        var prefsEntry = entries && entries[PREFS_KEY];
         if (prefsEntry && prefsEntry.contents && prefsEntry.contents.length > 0) {
           try {
             var parsed = JSON.parse(new TextDecoder().decode(new Uint8Array(prefsEntry.contents)));
@@ -1585,16 +1809,18 @@
             }
           } catch (_) {}
         }
-        state.prefs = prefs;
-        var slotIdx = Math.max(0, Math.min(4, Number(prefs.selectedSaveSlot) || 0));
-        var diff = Math.max(0, Math.min(5, Number(prefs.difficulty) || 2));
+        return prefs;
+      }
 
-        // Slot presence + current slot .bepis parsing
+      function parseSlotStatsFromEntries(entries, slotIdx, diff) {
         var slotHasFiles = [false, false, false, false, false];
-        Object.keys(entries).forEach(function (k) {
+        var slotFileCounts = [0, 0, 0, 0, 0];
+        Object.keys(entries || {}).forEach(function (k) {
           var m = k.match(/^\/idbfs\/ultrakill-web-shared\/Saves\/Slot([1-5])\/.*\.bepis$/i);
           if (m && entries[k] && entries[k].contents && entries[k].contents.length > 0) {
-            slotHasFiles[Number(m[1]) - 1] = true;
+            var idx = Number(m[1]) - 1;
+            slotHasFiles[idx] = true;
+            slotFileCounts[idx] += 1;
           }
         });
 
@@ -1625,7 +1851,7 @@
         }
 
         var ranks = {};
-        Object.keys(entries).forEach(function (key) {
+        Object.keys(entries || {}).forEach(function (key) {
           if (key.indexOf(slotPrefix) !== 0) return;
           var name = key.slice(slotPrefix.length);
           var lm = name.match(/^lvl(\d+)progress\.bepis$/i);
@@ -1641,16 +1867,166 @@
         var genEntry = entries[slotPrefix + "generalprogress.bepis"];
         var general = genEntry && genEntry.contents ? parseNRBF(new Uint8Array(genEntry.contents)) : null;
 
-        state.slotStats = {
+        return {
           maxProgress: maxProgress,
           primeLevels: primeLevels,
           encores: encores,
           ranks: ranks,
           cyber: cyber,
           general: general,
-          slotHasFiles: slotHasFiles
+          slotHasFiles: slotHasFiles,
+          slotFileCounts: slotFileCounts
+        };
+      }
+
+      function findCampaignLevelLabel(levelNum) {
+        var found = "";
+        CHAPTER_DEFS.forEach(function (ch) {
+          if (found) return;
+          ch.layers.forEach(function (layer) {
+            if (found) return;
+            layer.levels.forEach(function (lv) {
+              if (!found && lv.levelNum === levelNum) {
+                found = lv.code + " " + lv.label;
+              }
+            });
+          });
+        });
+        return found || ("LEVEL " + levelNum);
+      }
+
+      function summarizeSaveSnapshot(entries, fallbackMs) {
+        var prefs = parsePrefsFromEntries(entries);
+        var slotIdx = Math.max(0, Math.min(4, Number(prefs.selectedSaveSlot) || 0));
+        var diff = Math.max(0, Math.min(5, Number(prefs.difficulty) || 2));
+        var probe = parseSlotStatsFromEntries(entries, slotIdx, diff);
+        if (!probe.slotHasFiles[slotIdx]) {
+          var bestIdx = -1;
+          var bestCount = 0;
+          for (var si = 0; si < 5; si += 1) {
+            if (probe.slotFileCounts[si] > bestCount) {
+              bestCount = probe.slotFileCounts[si];
+              bestIdx = si;
+            }
+          }
+          if (bestIdx >= 0) {
+            slotIdx = bestIdx;
+            probe = parseSlotStatsFromEntries(entries, slotIdx, diff);
+          }
+        }
+
+        var evalAtDiff = function (targetDiff) {
+          var cleared = 0;
+          var pRanks = 0;
+          Object.keys(probe.ranks).forEach(function (numKey) {
+            var rd = probe.ranks[numKey];
+            if (!rd || !Array.isArray(rd.ranks)) return;
+            var r = rd.ranks[targetDiff];
+            if (r !== undefined && r >= 0) {
+              cleared += 1;
+              var assist = Array.isArray(rd.majorAssists) ? Boolean(rd.majorAssists[targetDiff]) : false;
+              if (r === 12 && !assist) pRanks += 1;
+            }
+          });
+          return { cleared: cleared, pRanks: pRanks };
         };
 
+        var activeEval = evalAtDiff(diff);
+        var statDiff = diff;
+        if (activeEval.cleared === 0) {
+          for (var td = 0; td <= 5; td += 1) {
+            var cand = evalAtDiff(td);
+            if (cand.cleared > activeEval.cleared) {
+              activeEval = cand;
+              statDiff = td;
+            }
+          }
+          if (statDiff !== diff) {
+            probe = parseSlotStatsFromEntries(entries, slotIdx, statDiff);
+          }
+        }
+
+        var secretsFound = 0;
+        var challengesDone = 0;
+        Object.keys(probe.ranks).forEach(function (numKey) {
+          var rd = probe.ranks[numKey];
+          if (!rd) return;
+          if (Array.isArray(rd.secretsFound)) {
+            for (var fi = 0; fi < rd.secretsFound.length; fi += 1) {
+              if (rd.secretsFound[fi]) secretsFound += 1;
+            }
+          }
+          if (rd.challenge) challengesDone += 1;
+        });
+
+        var gen = probe.general || {};
+        var money = typeof gen.money === "number" ? gen.money : 0;
+        var weaponsUnlocked = 0;
+        WEAPON_GEAR_FIELDS.forEach(function (field) {
+          if (Number(gen[field]) > 0) weaponsUnlocked += 1;
+        });
+
+        var bestWave = 0;
+        if (probe.cyber) {
+          if (typeof probe.cyber.wave === "number" && probe.cyber.wave > bestWave) {
+            bestWave = probe.cyber.wave;
+          }
+          if (Array.isArray(probe.cyber.preciseWavesByDifficulty)) {
+            for (var wi = 0; wi < probe.cyber.preciseWavesByDifficulty.length; wi += 1) {
+              var wv = Math.floor(Number(probe.cyber.preciseWavesByDifficulty[wi]) || 0);
+              if (wv > bestWave) bestWave = wv;
+            }
+          }
+        }
+
+        var fileKeys = Object.keys(entries || {});
+        var latestMs = 0;
+        fileKeys.forEach(function (k) {
+          var val = entries[k];
+          if (!val || val.mode === 16895) return;
+          var ts = Number(val.mtimeMs) || (val.timestamp ? new Date(val.timestamp).getTime() : 0);
+          if (/\/Saves\/.*\.bepis$/i.test(k) && ts > latestMs) {
+            latestMs = ts;
+          }
+        });
+        if (!latestMs) latestMs = Number(fallbackMs) || 0;
+
+        var diffName = statDiff === 5 ? "ULTRAKILL MUST DIE" : (DIFFICULTIES[statDiff] ? DIFFICULTIES[statDiff].name : "STANDARD");
+        var progressScore =
+          (activeEval.cleared * 100) +
+          (activeEval.pRanks * 50) +
+          (probe.maxProgress * 40) +
+          (secretsFound * 10) +
+          (challengesDone * 15) +
+          (bestWave * 5) +
+          (weaponsUnlocked * 15) +
+          Math.min(20, Math.floor(money / 5000));
+
+        return {
+          slotIdx: slotIdx,
+          diffName: diffName,
+          campaignLabel: findCampaignLevelLabel(probe.maxProgress),
+          maxProgress: probe.maxProgress,
+          levelsCleared: activeEval.cleared,
+          pRanks: activeEval.pRanks,
+          secretsFound: secretsFound,
+          challengesDone: challengesDone,
+          money: money,
+          weaponsUnlocked: weaponsUnlocked,
+          bestWave: bestWave,
+          fileCount: fileKeys.length,
+          latestMs: latestMs,
+          progressScore: progressScore
+        };
+      }
+
+      async function reloadFromIdbfs() {
+        var entries = await readAllSharedEntries();
+        var prefs = parsePrefsFromEntries(entries);
+        state.prefs = prefs;
+        var slotIdx = Math.max(0, Math.min(4, Number(prefs.selectedSaveSlot) || 0));
+        var diff = Math.max(0, Math.min(5, Number(prefs.difficulty) || 2));
+        state.slotStats = parseSlotStatsFromEntries(entries, slotIdx, diff);
         renderAll();
       }
 
@@ -2570,7 +2946,11 @@
         try {
           setStatus("AUTHORIZING GOOGLE DRIVE...", false);
           var res = await driveSync.connect();
-          setStatus("GOOGLE DRIVE CONNECTED // " + (res && res.summary ? res.summary : "READY"), false);
+          if (res && res.cancelled) {
+            setStatus("DRIVE CONNECTED — SAVE CONFLICT UNRESOLVED.", true);
+          } else {
+            setStatus("GOOGLE DRIVE CONNECTED // " + (res && res.summary ? res.summary : "READY"), false);
+          }
         } catch (err) {
           setStatus("DRIVE CONNECT FAILED: " + (err && err.message ? err.message : "ERROR"), true);
         }
@@ -2581,11 +2961,155 @@
         try {
           setStatus("SYNCING SAVES WITH GOOGLE DRIVE...", false);
           var res = await driveSync.syncNow({ reason: "manual", interactive: true });
-          setStatus("DRIVE " + (res && res.summary ? res.summary : "SYNCED"), false);
+          if (res && res.cancelled) {
+            setStatus("SYNC PAUSED — CHOOSE A SAVE LATER OR CLICK SYNC NOW.", true);
+          } else {
+            setStatus("DRIVE " + (res && res.summary ? res.summary : "SYNCED"), false);
+          }
         } catch (err) {
           var msg = err && err.message ? err.message : "SYNC FAILED";
           setStatus(msg.toUpperCase(), true);
         }
+      }
+
+      function formatConflictTime(ms) {
+        if (!ms || !isFinite(ms)) return "UNKNOWN TIME";
+        var d = new Date(ms);
+        var abs = d.toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).toUpperCase();
+        var diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        var rel = "JUST NOW";
+        if (diffSec >= 86400) rel = Math.floor(diffSec / 86400) + "D AGO";
+        else if (diffSec >= 3600) rel = Math.floor(diffSec / 3600) + "H AGO";
+        else if (diffSec >= 60) rel = Math.floor(diffSec / 60) + "M AGO";
+        return abs + " (" + rel + ")";
+      }
+
+      function populateConflictSide(side, summary, metaText, isLatest, isMoreProgress, recommended) {
+        var card = document.getElementById("conflict-card-" + side);
+        var badgesEl = document.getElementById("conflict-badges-" + side);
+        var metaEl = document.getElementById("conflict-meta-" + side);
+        var statsEl = document.getElementById("conflict-stats-" + side);
+        if (!card || !badgesEl || !metaEl || !statsEl) return;
+
+        card.classList.toggle("is-recommended", Boolean(recommended));
+        badgesEl.innerHTML = "";
+        if (isLatest) {
+          var bLatest = document.createElement("span");
+          bLatest.className = "conflict-badge is-latest";
+          bLatest.textContent = "LATEST";
+          badgesEl.appendChild(bLatest);
+        }
+        if (isMoreProgress) {
+          var bProg = document.createElement("span");
+          bProg.className = "conflict-badge is-progress";
+          bProg.textContent = "MORE PROGRESS";
+          badgesEl.appendChild(bProg);
+        }
+
+        metaEl.textContent = metaText + " // " + formatConflictTime(summary.latestMs) + " // " + summary.fileCount + " FILES";
+        statsEl.innerHTML = "";
+
+        var rows = [
+          { label: "SLOT / DIFF", value: "SLOT " + (summary.slotIdx + 1) + " · " + summary.diffName },
+          { label: "CAMPAIGN", value: summary.campaignLabel },
+          {
+            label: "CLEARED / P",
+            value: summary.levelsCleared + " LEVELS · " + summary.pRanks + " P",
+            gold: summary.pRanks > 0
+          },
+          { label: "SECRETS / CHALL", value: summary.secretsFound + " · " + summary.challengesDone },
+          {
+            label: "ARMORY / STYLE",
+            value: summary.weaponsUnlocked + " UNLOCKED · " + summary.money.toLocaleString() + " P"
+          },
+          {
+            label: "CYBER GRIND",
+            value: summary.bestWave > 0 ? ("WAVE " + summary.bestWave) : "NO RUNS",
+            gold: summary.bestWave > 0
+          }
+        ];
+
+        rows.forEach(function (r) {
+          var li = document.createElement("li");
+          li.className = "conflict-stat-row";
+          var k = document.createElement("span");
+          k.className = "conflict-stat-label";
+          k.textContent = r.label;
+          var v = document.createElement("span");
+          v.className = "conflict-stat-val" + (r.gold ? " is-gold" : "");
+          v.textContent = r.value;
+          li.appendChild(k);
+          li.appendChild(v);
+          statsEl.appendChild(li);
+        });
+      }
+
+      function promptSaveConflictResolution(payload) {
+        var dlg = document.getElementById("conflict-dialog");
+        var btnLocal = document.getElementById("btn-conflict-local");
+        var btnCloud = document.getElementById("btn-conflict-cloud");
+        var btnCancel = document.getElementById("btn-conflict-cancel");
+        if (!dlg || !btnLocal || !btnCloud || !btnCancel) {
+          return Promise.resolve("cancel");
+        }
+
+        var localSummary = summarizeSaveSnapshot(payload.localFiles, payload.localLatestMs);
+        var remoteSummary = summarizeSaveSnapshot(payload.remoteFiles, payload.remoteLatestMs);
+
+        var timeDiff = (localSummary.latestMs || 0) - (remoteSummary.latestMs || 0);
+        var localIsLatest = timeDiff > 1000;
+        var cloudIsLatest = timeDiff < -1000;
+
+        var localMore = localSummary.progressScore > remoteSummary.progressScore;
+        var cloudMore = remoteSummary.progressScore > localSummary.progressScore;
+
+        var recLocal = localMore || (!cloudMore && localIsLatest);
+        var recCloud = cloudMore || (!localMore && cloudIsLatest);
+
+        populateConflictSide("local", localSummary, "THIS BROWSER", localIsLatest, localMore, recLocal);
+        populateConflictSide("cloud", remoteSummary, "GOOGLE DRIVE", cloudIsLatest, cloudMore, recCloud);
+
+        return new Promise(function (resolve) {
+          var settled = false;
+          function finish(choice) {
+            if (settled) return;
+            settled = true;
+            btnLocal.removeEventListener("click", onLocal);
+            btnCloud.removeEventListener("click", onCloud);
+            btnCancel.removeEventListener("click", onCancelClick);
+            dlg.removeEventListener("cancel", onDialogCancel);
+            if (dlg.open) {
+              dlg.close();
+            }
+            resolve(choice);
+          }
+          function onLocal() { finish("local"); }
+          function onCloud() { finish("cloud"); }
+          function onCancelClick() { finish("cancel"); }
+          function onDialogCancel(e) {
+            e.preventDefault();
+            finish("cancel");
+          }
+
+          btnLocal.addEventListener("click", onLocal);
+          btnCloud.addEventListener("click", onCloud);
+          btnCancel.addEventListener("click", onCancelClick);
+          dlg.addEventListener("cancel", onDialogCancel);
+
+          if (typeof dlg.showModal === "function") {
+            dlg.showModal();
+            if (recCloud) btnCloud.focus();
+            else btnLocal.focus();
+          } else {
+            finish("cancel");
+          }
+        });
       }
 
       document.getElementById("btn-cloud-connect").addEventListener("click", handleDriveConnectClick);
@@ -2614,6 +3138,15 @@
         driveSync = window.UltrakillDriveSync.createController({
           sharedPrefix: SHARED_PREFIX,
           readSharedEntries: readAllSharedEntries,
+          resolveConflict: promptSaveConflictResolution,
+          deleteLocalPaths: function (paths) {
+            if (!paths || paths.length === 0) return Promise.resolve();
+            return withIdbfs("readwrite", function (store) {
+              paths.forEach(function (p) {
+                store.delete(p);
+              });
+            });
+          },
           applyRemoteWrites: function (writes) {
             return withIdbfs("readwrite", function (store) {
               var seenDirs = {};
@@ -2639,8 +3172,14 @@
           onDataUpdated: reloadFromIdbfs,
           onStateChange: function (cloudState, evType, detail) {
             renderCloudDock();
-            if (evType === "sync_done" && detail && detail.downloaded > 0) {
+            if (evType === "sync_conflict_loading") {
+              setStatus("SAVE CONFLICT DETECTED — LOADING CLOUD SAVE STATS...", true);
+            } else if (evType === "sync_conflict_cancelled") {
+              setStatus("SAVE CONFLICT UNRESOLVED — CLICK SYNC NOW TO CHOOSE.", true);
+            } else if (evType === "sync_done" && detail && detail.downloaded > 0) {
               setStatus("PULLED " + detail.downloaded + " NEWER SAVE FILE(S) FROM GOOGLE DRIVE.", false);
+            } else if (evType === "sync_done" && detail && detail.resolution === "local") {
+              setStatus("KEPT LOCAL SAVE AND UPDATED GOOGLE DRIVE.", false);
             } else if (evType === "sync_error" && detail && detail.error && detail.error.needsReconnect) {
               setStatus(detail.error.message.toUpperCase(), true);
             }
