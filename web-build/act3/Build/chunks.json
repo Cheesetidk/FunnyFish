@@ -4,33 +4,33 @@
   "compression": "gzip",
   "streamingAssetsUrl": "../assets",
   "runtime": {
-    "hash": "fe6f01ecd6612c6c",
-    "rawSize": 62261522,
-    "compressedSize": 17118411,
+    "hash": "7c89861e03bb2234",
+    "rawSize": 63938686,
+    "compressedSize": 17509757,
     "compression": "gzip",
     "parts": [
-      "../assets/runtime-fe6f01ecd6612c6c.pak.gz"
+      "../assets/runtime-7c89861e03bb2234.pak.gz"
     ],
     "entries": [
       {
         "kind": "framework",
         "name": "framework.js",
-        "size": 486598,
+        "size": 489327,
         "mime": "application/javascript"
       },
       {
         "kind": "wasm",
         "name": "runtime.wasm",
-        "size": 61774924,
+        "size": 63449359,
         "mime": "application/wasm"
       }
     ]
   },
   "data": {
     "file": "act3.data",
-    "size": 452821961,
-    "compressedSize": 351473252,
-    "hash": "aeca295baabd7b2c1d1047d0",
+    "size": 453331848,
+    "compressedSize": 351613271,
+    "hash": "13f44c860c194831a60741a4",
     "compression": "gzip",
     "parts": [
       "act3.data.gz.part0",

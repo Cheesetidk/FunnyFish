@@ -28,9 +28,9 @@
   },
   "data": {
     "file": "act2.data",
-    "size": 305091205,
-    "compressedSize": 233428053,
-    "hash": "ccd45f3c4009ecc80fd6043b",
+    "size": 305103357,
+    "compressedSize": 228290850,
+    "hash": "074c3db5fb9af9714770401b",
     "compression": "gzip",
     "parts": [
       "act2.data.gz.part0",
@@ -41,8 +41,7 @@
       "act2.data.gz.part5",
       "act2.data.gz.part6",
       "act2.data.gz.part7",
-      "act2.data.gz.part8",
-      "act2.data.gz.part9"
+      "act2.data.gz.part8"
     ]
   }
 }

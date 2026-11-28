@@ -467,36 +467,35 @@ Shader "ULTRAKILL/Master" {
 			};
 
 			#ifdef VERTEX_DISPLACEMENT
-			float3 ComputeVertexDisplacementOffset(float3 basePos, float3 baseNormal, float2 baseUV, fixed4 baseCol) {
+			float3 ComputeVertexDisplacementOffset(float3 samplePos, float3 dirNormal, float2 baseUV, fixed4 baseCol) {
 				float flowSign = (_ReverseFlow > 0.5) ? -1.0 : 1.0;
 				float3 offset = float3(0, 0, 0);
 				if (_VertexMode < 0.5) {
 					// 0: Texture mode
-					float3 samplePos = (_LocalOffset > 0.5) ? basePos : mul(unity_ObjectToWorld, float4(basePos, 1.0)).xyz;
 					float3 dir = normalize(_FlowDirection.xyz + 1e-5);
 					float2 noiseUV = samplePos.xz * (_VertexNoiseScale * 0.1) + dir.xz * (_Time.y * _VertexNoiseSpeed * 0.25 * flowSign);
 					float n = tex2Dlod(_VertexNoiseTex, float4(noiseUV, 0, 0)).r * 2.0 - 1.0;
 					float strength = (_VColStrength > 0.5) ? baseCol.g : 1.0;
 					if (_PreventClipping > 0.5) n = max(0.0, n);
-					offset = dir * (n * _VertexNoiseAmplitude * 0.05 * strength) + baseNormal * (_VertexScale * 0.1);
+					offset = dir * (n * _VertexNoiseAmplitude * 0.05 * strength) + dirNormal * (_VertexScale * 0.1);
 				} else if (_VertexMode < 1.5) {
 					// 1: UV Coordinate sine wave
 					float t = _Time.y * _VertexNoiseSpeed * flowSign;
 					float wave = sin(baseUV.x * _VertexNoiseScale * 6.28318 + t) * cos(baseUV.y * _VertexNoiseScale * 6.28318 + t);
 					if (_PreventClipping > 0.5) wave = max(0.0, wave);
-					offset = baseNormal * (wave * _VertexNoiseAmplitude * 0.05 + _VertexScale * 0.1);
+					offset = dirNormal * (wave * _VertexNoiseAmplitude * 0.05 + _VertexScale * 0.1);
 				} else if (_VertexMode < 2.5) {
 					// 2: Vertex Color wave
 					float strength = (_VColStrength > 0.5) ? baseCol.g : baseCol.r;
-					float wave = sin((basePos.x + basePos.y + basePos.z) * _VertexNoiseScale + _Time.y * _VertexNoiseSpeed * flowSign);
+					float wave = sin((samplePos.x + samplePos.y + samplePos.z) * _VertexNoiseScale + _Time.y * _VertexNoiseSpeed * flowSign);
 					if (_PreventClipping > 0.5) wave = max(0.0, wave);
-					offset = baseNormal * (wave * _VertexNoiseAmplitude * 0.05 * strength + _VertexScale * 0.1);
+					offset = dirNormal * (wave * _VertexNoiseAmplitude * 0.05 * strength + _VertexScale * 0.1);
 				} else {
 					// 3: UV Texture scrolling lookup
 					float2 noiseUV = baseUV * _UVNoiseScale.xy + _UVNoiseSpeed.xy * (_Time.y * flowSign);
 					float n = tex2Dlod(_VertexNoiseTex, float4(noiseUV, 0, 0)).r * 2.0 - 1.0;
 					if (_PreventClipping > 0.5) n = max(0.0, n);
-					offset = baseNormal * (n * _VertexNoiseAmplitude * 0.05 + _VertexScale * 0.1);
+					offset = dirNormal * (n * _VertexNoiseAmplitude * 0.05 + _VertexScale * 0.1);
 				}
 				return offset;
 			}
@@ -542,17 +541,36 @@ Shader "ULTRAKILL/Master" {
 				#ifdef VERTEX_DISPLACEMENT
 				{
 					float3 vNormSafe = (dot(localNormal, localNormal) > 1e-6) ? normalize(localNormal) : float3(0, 1, 0);
-					float3 disp = ComputeVertexDisplacementOffset(localPos.xyz, vNormSafe, v.texcoord, v.color);
-					if (_RecalculateNormals > 0.5) {
-						float eps = max(_NormalOffsetScale * 0.05, 0.005);
-						float3 t1 = normalize(abs(vNormSafe.y) < 0.99 ? cross(vNormSafe, float3(0, 1, 0)) : cross(vNormSafe, float3(1, 0, 0)));
-						float3 t2 = cross(vNormSafe, t1);
-						float3 p1 = (localPos.xyz + t1 * eps) + ComputeVertexDisplacementOffset(localPos.xyz + t1 * eps, vNormSafe, v.texcoord + float2(eps, 0), v.color);
-						float3 p2 = (localPos.xyz + t2 * eps) + ComputeVertexDisplacementOffset(localPos.xyz + t2 * eps, vNormSafe, v.texcoord + float2(0, eps), v.color);
-						float3 p0 = localPos.xyz + disp;
-						localNormal = normalize(cross(p1 - p0, p2 - p0) + 1e-6);
+					if (_LocalOffset > 0.5) {
+						float3 disp = ComputeVertexDisplacementOffset(localPos.xyz, vNormSafe, v.texcoord, v.color);
+						if (_RecalculateNormals > 0.5) {
+							float eps = max(_NormalOffsetScale * 0.05, 0.005);
+							float3 t1 = normalize(abs(vNormSafe.y) < 0.99 ? cross(vNormSafe, float3(0, 1, 0)) : cross(vNormSafe, float3(1, 0, 0)));
+							float3 t2 = cross(vNormSafe, t1);
+							float3 p1 = (localPos.xyz + t1 * eps) + ComputeVertexDisplacementOffset(localPos.xyz + t1 * eps, vNormSafe, v.texcoord + float2(eps, 0), v.color);
+							float3 p2 = (localPos.xyz + t2 * eps) + ComputeVertexDisplacementOffset(localPos.xyz + t2 * eps, vNormSafe, v.texcoord + float2(0, eps), v.color);
+							float3 p0 = localPos.xyz + disp;
+							localNormal = normalize(cross(p1 - p0, p2 - p0) + 1e-6);
+						}
+						localPos.xyz += disp;
+					} else {
+						// Default: apply displacement in world space so scaled meshes (e.g. 1100x Vortex) don't amplify offsets
+						float3 wPos = mul(unity_ObjectToWorld, localPos).xyz;
+						float3 wNorm = normalize(UnityObjectToWorldNormal(vNormSafe) + 1e-6);
+						float3 worldDisp = ComputeVertexDisplacementOffset(wPos, wNorm, v.texcoord, v.color);
+						if (_RecalculateNormals > 0.5) {
+							float eps = max(_NormalOffsetScale * 0.05, 0.005);
+							float uvEps = eps * 0.05;
+							float3 t1 = normalize(abs(wNorm.y) < 0.99 ? cross(wNorm, float3(0, 1, 0)) : cross(wNorm, float3(1, 0, 0)));
+							float3 t2 = cross(wNorm, t1);
+							float3 p0 = wPos + worldDisp;
+							float3 p1 = (wPos + t1 * eps) + ComputeVertexDisplacementOffset(wPos + t1 * eps, wNorm, v.texcoord + float2(uvEps, 0), v.color);
+							float3 p2 = (wPos + t2 * eps) + ComputeVertexDisplacementOffset(wPos + t2 * eps, wNorm, v.texcoord + float2(0, uvEps), v.color);
+							float3 newWNorm = normalize(cross(p1 - p0, p2 - p0) + 1e-6);
+							localNormal = normalize(mul((float3x3)unity_WorldToObject, newWNorm) + 1e-6);
+						}
+						localPos = mul(unity_WorldToObject, float4(wPos + worldDisp, 1.0));
 					}
-					localPos.xyz += disp;
 				}
 				#endif
 

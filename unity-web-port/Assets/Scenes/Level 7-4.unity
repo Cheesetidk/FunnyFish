@@ -2244575,7 +2244575,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls:
         - m_Target: {fileID: 41807}
-          m_TargetAssemblyTypeName:
+          m_TargetAssemblyTypeName: UnityEngine.Animations.ParentConstraint, UnityEngine.AnimationModule
           m_MethodName: set_constraintActive
           m_Mode: 6
           m_Arguments:
@@ -2244722,7 +2244722,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls:
         - m_Target: {fileID: 41807}
-          m_TargetAssemblyTypeName:
+          m_TargetAssemblyTypeName: UnityEngine.Animations.ParentConstraint, UnityEngine.AnimationModule
           m_MethodName: set_constraintActive
           m_Mode: 6
           m_Arguments:
