@@ -5,6 +5,7 @@ Shader "ULTRAKILL/BasicPortal" {
     {
         Tags { "RenderType"="Opaque" }
         Cull Back
+        ZClip Off
         ZWrite On
         ZTest LEqual
 
@@ -20,6 +21,7 @@ Shader "ULTRAKILL/BasicPortal" {
             sampler2D _PortalCompositeColor;
             sampler2D _PortalCompositeOutlineData;
             float4 _PortalClipPlane;
+            float _InMirroredSpace;
 
             struct appdata
             {
@@ -53,9 +55,13 @@ Shader "ULTRAKILL/BasicPortal" {
             {
                 if (dot(_PortalClipPlane.xyz, _PortalClipPlane.xyz) > 0.0001)
                 {
-                    clip(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w);
+                    clip(-(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w));
                 }
                 float2 uv = i.screenPos.xy / max(i.screenPos.w, 1e-5);
+                if (_InMirroredSpace > 0.5)
+                {
+                    uv.x = 1.0 - uv.x;
+                }
                 fragOut o;
                 o.color = tex2D(_PortalCompositeColor, uv);
                 o.outline = tex2D(_PortalCompositeOutlineData, uv);
@@ -110,7 +116,7 @@ Shader "ULTRAKILL/BasicPortal" {
             {
                 if (dot(_PortalClipPlane.xyz, _PortalClipPlane.xyz) > 0.0001)
                 {
-                    clip(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w);
+                    clip(-(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w));
                 }
                 float2 uv = i.fallbackPos.xy / max(i.fallbackPos.w, 1e-5);
                 fragOut o;

@@ -28,9 +28,9 @@
   },
   "data": {
     "file": "act3.data",
-    "size": 453331848,
-    "compressedSize": 351613271,
-    "hash": "13f44c860c194831a60741a4",
+    "size": 453311878,
+    "compressedSize": 351634171,
+    "hash": "a60769b9ae36fd45026f1e7d",
     "compression": "gzip",
     "parts": [
       "act3.data.gz.part0",

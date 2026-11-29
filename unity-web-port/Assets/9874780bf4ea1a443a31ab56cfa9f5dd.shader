@@ -75,7 +75,7 @@ Shader "ULTRAKILL/Bloodstain_Fallback" {
             {
                 if (dot(_PortalClipPlane.xyz, _PortalClipPlane.xyz) > 0.0001)
                 {
-                    clip(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w);
+                    clip(-(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w));
                 }
 
                 // ReusableBufferB has no depth attachment; test against _DepthBuffer manually

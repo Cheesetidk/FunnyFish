@@ -82,7 +82,7 @@ Shader "ULTRAKILL/Bloodstain_ProceduralInstancing" {
             {
                 if (dot(_PortalClipPlane.xyz, _PortalClipPlane.xyz) > 0.0001)
                 {
-                    clip(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w);
+                    clip(-(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w));
                 }
 
                 float2 screenUV = i.screenPos.xy / max(i.screenPos.w, 1e-5);

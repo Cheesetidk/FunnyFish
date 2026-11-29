@@ -16,7 +16,7 @@ Shader "Hidden/PortalOcclusionDownample" {
             #pragma target 3.5
             #include "UnityCG.cginc"
 
-            sampler2D _PortalOcclusionData;
+            sampler2D_float _PortalOcclusionData;
             float4 _PortalOcclusionData_TexelSize;
 
             struct appdata { uint vid : SV_VertexID; };

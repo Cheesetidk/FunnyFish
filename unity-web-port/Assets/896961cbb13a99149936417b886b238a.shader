@@ -58,7 +58,7 @@ Shader "ULTRAKILL/Oilstain_Fallback" {
             {
                 if (dot(_PortalClipPlane.xyz, _PortalClipPlane.xyz) > 0.0001)
                 {
-                    clip(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w);
+                    clip(-(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w));
                 }
                 half4 tex = tex2D(_SplatterAtlas, i.uv);
                 if (tex.a < 0.05) discard;

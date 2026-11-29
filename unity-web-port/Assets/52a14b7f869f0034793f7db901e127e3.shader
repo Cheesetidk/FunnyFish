@@ -61,7 +61,7 @@ Shader "ULTRAKILL/Particles/Additive" {
             {
                 if (dot(_PortalClipPlane.xyz, _PortalClipPlane.xyz) > 0.0001)
                 {
-                    clip(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w);
+                    clip(-(dot(i.worldPos, _PortalClipPlane.xyz) + _PortalClipPlane.w));
                 }
                 half4 tex = tex2D(_MainTex, i.uv);
                 half4 col = tex * i.color * _Color * _Strength;
