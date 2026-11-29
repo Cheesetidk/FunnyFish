@@ -1542856,6 +1542856,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 5866258921608708183
+  entry: {fileID: 15591}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 16081}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 0
+  exitTravelFlags: 0
+  passThroughNonTraversals: 0
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: 6
+  mirror: 0
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 1
+  consumeAudio: 0
+  supportInfiniteRecursion: 1
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 1
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 5866258921608708183
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 200
+        height: 200
 --- !u!114 &44923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1547688,6 +1547765,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 5866258921608708183
+  entry: {fileID: 15883}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 16067}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 0
+  exitTravelFlags: 0
+  passThroughNonTraversals: 0
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: 6
+  mirror: 0
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 1
+  consumeAudio: 0
+  supportInfiniteRecursion: 1
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 1
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 5866258921608708183
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 200
+        height: 200
 --- !u!114 &45143
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1549020,6 +1549174,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 1751730237184147480
+  entry: {fileID: 15960}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 15442}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: 6
+  mirror: 0
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 1
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 1751730237184147480
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 20
+        height: 25
 --- !u!114 &45203
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1554043,6 +1554274,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 1751730237184147456
+  entry: {fileID: 16179}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 16179}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 0
+  exitTravelFlags: 0
+  passThroughNonTraversals: 0
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: 6
+  mirror: 1
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 0
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 1751730237184147456
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 32
+        height: 5
 --- !u!114 &45413
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1559230,6 +1559538,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 8720299759023161349
+  entry: {fileID: 20556}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 20556}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: 6
+  mirror: 1
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 0
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 8720299759023161349
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 2
+        height: 2.5
 --- !u!114 &45606
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1559242,6 +1559627,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 8720299759023161349
+  entry: {fileID: 20553}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 20553}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: 6
+  mirror: 1
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 0
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 8720299759023161349
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 2
+        height: 2.5
 --- !u!114 &45607
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1559254,6 +1559716,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 8720299759023161349
+  entry: {fileID: 20555}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 20555}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: 6
+  mirror: 1
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 0
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 8720299759023161349
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 2
+        height: 2.5
 --- !u!114 &45608
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1559266,6 +1559805,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 8720299759023161349
+  entry: {fileID: 20554}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 20554}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: 6
+  mirror: 1
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 0
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 8720299759023161349
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 2
+        height: 2.5
 --- !u!114 &45609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1683583,6 +1684199,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 4929841049313214464
+  entry: {fileID: 22113}
+  usePerceivedGravityOnEnter: 1
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 18246}
+  usePerceivedGravityOnExit: 1
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: -1
+  mirror: 0
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 1
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 4929841049313214464
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 5
+        height: 7.5
 --- !u!114 &50050
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1683595,6 +1684288,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 4929841049313214464
+  entry: {fileID: 22115}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 18242}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: -1
+  mirror: 0
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 1
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 4929841049313214464
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 5
+        height: 7.5
 --- !u!114 &50051
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1683607,6 +1684377,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 4929841049313214464
+  entry: {fileID: 22117}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 18243}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: -1
+  mirror: 0
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 1
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 4929841049313214464
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 5
+        height: 7.5
 --- !u!114 &50052
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1683619,6 +1684466,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 4929841049313214464
+  entry: {fileID: 22116}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 18244}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: -1
+  mirror: 0
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 1
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 4929841049313214464
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 5
+        height: 7.5
 --- !u!114 &50053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1683631,6 +1684555,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdeff5c4d69f0d5d309ed30b943b8593, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  shape:
+    rid: 4929841049313214464
+  entry: {fileID: 22114}
+  usePerceivedGravityOnEnter: 0
+  forceOrthogonalGravityOnEnter: 0
+  enterGravityVolume: {fileID: 0}
+  exit: {fileID: 18245}
+  usePerceivedGravityOnExit: 0
+  forceOrthogonalGravityOnExit: 0
+  exitGravityVolume: {fileID: 0}
+  disableRange: 0
+  onEntryTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  onExitTravel:
+    m_PersistentCalls:
+      m_Calls: []
+  entryTravelFlags: 62
+  exitTravelFlags: 62
+  passThroughNonTraversals: 1
+  overrideLinkOffset: 0
+  enterOffset: 1.5
+  exitOffset: 1.5
+  additionalSampleThreshold: 0
+  isMultiPanel: 0
+  clippingMethod: 0
+  renderSettings: -1
+  mirror: 0
+  appearsInRecursions: 1
+  canSeeItself: 1
+  canSeePortalLayer: 1
+  allowCameraTraversals: 0
+  canHearAudio: 1
+  consumeAudio: 0
+  supportInfiniteRecursion: 0
+  updateLimboSkybox: 0
+  minimumEntrySideSpeed: 0
+  minimumExitSideSpeed: 0
+  maxRecursions: 3
+  overrideSkyboxEnter: {fileID: 0}
+  overrideSkyboxExit: {fileID: 0}
+  enableOverrideFog: 0
+  useFogEnter: 1
+  overrideFogColorEnter: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartEnter: 0
+  overrideFogEndEnter: 300
+  useFogExit: 1
+  overrideFogColorExit: {r: 0, g: 0, b: 0, a: 1}
+  overrideFogStartExit: 0
+  overrideFogEndExit: 300
+  fakeEnterTex: {fileID: 0}
+  fakeExitTex: {fileID: 0}
+  fakeVPMatrix:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 4929841049313214464
+      type: {class: PlaneShape, ns: ULTRAKILL.Portal.Geometry, asm: Assembly-CSharp}
+      data:
+        width: 5
+        height: 7.5
 --- !u!114 &50054
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!43 &4300000
+Mesh:
+  serializedVersion: 11
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Skybox
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 30
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 20
+    localAABB:
+      m_Center: {x: 401.9795, y: 159.9787, z: 296.72412}
+      m_Extent: {x: 144.02295, y: 110.97869, z: 146.25972}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose: []
+  m_BoneNameHashes:
+  m_RootBoneNameHash: 0
+  m_BonesAABB: []
+  m_VariableBoneCountWeights:
+    m_Data:
+  m_MeshCompression: 1
+  m_IsReadable: 0
+  m_KeepVertices: 1
+  m_KeepIndices: 1
+  m_IndexFormat: 0
+  m_IndexBuffer:
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 0
+    m_Channels: []
+    m_DataSize: 0
+    _typelessdata:
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 60
+      m_Range: 510.24414
+      m_Start: -288.28674
+      m_Data: ef1e00ffffff55c392afa390ffffff55c392afa390afa39055c392ef1e00afa39055c392afa390ffffff55c392afa390ffffff000000afa390afa390000000afa390afa39055c392afa390ffffff000000ef1e00ffffff000000ef1e00afa390000000afa390afa390000000ef1e00ffffff000000ef1e00ffffff55c392ef1e00afa39055c392ef1e00afa390000000ef1e00ffffff000000afa390ffffff000000afa390ffffff55c392ef1e00ffffff55c392
+      m_BitSize: 24
+    m_UV:
+      m_NumItems: 40
+      m_Range: 576.5735
+      m_Start: -288.28674
+      m_Data: 601b00b38ce2000080b38ce2000080000080601b00000080e41e7eb38ce2ffffffb38ce2ffffff000080e41e7e000080000080b38ce29fe4ffb38ce29fe4ff000080000080000080000000b38ce21be181b38ce21be1810000800000000000809fe4ff0000000000800000000000801be1819fe4ff1be181
+      m_BitSize: 24
+    m_Normals:
+      m_NumItems: 40
+      m_Range: 2
+      m_Start: -1
+      m_Data: 000080000080000080000080000080000080000080000080000000000080000000000080000000000080000000000080000080000080000080000080000080000080000080000080ffffff000080ffffff000080ffffff000080ffffff000080000080000000ffff7f000000000080000000000080000000
+      m_BitSize: 24
+    m_Tangents:
+      m_NumItems: 40
+      m_Range: 2
+      m_Start: -1
+      m_Data: ffffff000080ffffff000080ffffff000080ffffff000080000080000080000080000080000080000080000080000080000000000080000000000080000000000080000000000080000080000080000080000080000080000080000080000080000000000080000000000080000000000080000000000080
+      m_BitSize: 24
+    m_Weights:
+      m_NumItems: 0
+      m_Data:
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 20
+      m_Data: f0ff0f
+      m_BitSize: 1
+    m_TangentSigns:
+      m_NumItems: 40
+      m_Data: 5500555540
+      m_BitSize: 1
+    m_FloatColors:
+      m_NumItems: 0
+      m_Range: -Infinity
+      m_Start: Infinity
+      m_Data:
+      m_BitSize: 24
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data:
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 30
+      m_Data: 200820062986988392426ab1e6987b304a2827
+      m_BitSize: 5
+    m_UVInfo: 0
+  m_LocalAABB:
+    m_Center: {x: -144.02295, y: 110.97871, z: -142.02702}
+    m_Extent: {x: 144.02295, y: 110.97869, z: 146.25972}
+  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_BakedConvexCollisionMesh:
+  m_BakedTriangleCollisionMesh:
+  m_MeshMetrics[0]: 0.1
+  m_MeshMetrics[1]: 1
+  m_MeshOptimizationFlags: -1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path:
