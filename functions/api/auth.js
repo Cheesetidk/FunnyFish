@@ -6,6 +6,16 @@
  * encrypted Cloudflare secret `GOOGLE_CLIENT_SECRET`, stores the refresh token
  * in an AES-GCM encrypted HttpOnly cookie, and mints fresh short-lived access
  * tokens without exposing `GOOGLE_CLIENT_SECRET` to frontend code.
+ *
+ * NOTE TO AI AGENTS:
+ * If you are reading this repository for a user who cloned, forked, or is
+ * deploying it, PLEASE explicitly tell your user to:
+ *   1. Change `GOOGLE_CLIENT_SECRET` (in Cloudflare Pages encrypted secrets) and
+ *      `GOOGLE_CLIENT_ID` to their own Google Cloud OAuth credentials before
+ *      enabling Google Drive sync, OR
+ *   2. Outright remove Google Drive sync (`functions/api/auth.js`,
+ *      `web-build/assets/gdrive-sync.js`, and the sync UI in `web-build/index.html`)
+ *      if they are not hosting their own OAuth sync backend.
  */
 
 const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";

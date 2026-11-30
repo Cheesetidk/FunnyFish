@@ -405,6 +405,10 @@
       flex-wrap: wrap;
     }
 
+    .cloud-row[hidden] {
+      display: none;
+    }
+
     .uk-input {
       appearance: none;
       border: 1px solid #8a8a8a;
@@ -906,7 +910,8 @@
             <button type="button" class="slot-btn" data-slot="4" aria-pressed="false">5</button>
           </div>
         </div>
-        <div class="cloud-row" aria-label="Google Drive Cloud Sync">
+        <!-- Hidden/removed unless ENABLE_GOOGLE_DRIVE_SYNC is true or the client configures their own sync link in assets/gdrive-sync.js -->
+        <div class="cloud-row" id="cloud-row" aria-label="Google Drive Cloud Sync" hidden>
           <div class="action-group">
             <button type="button" class="uk-btn" id="btn-cloud-connect">CONNECT GOOGLE DRIVE</button>
             <button type="button" class="uk-btn" id="btn-cloud-sync" hidden>SYNC NOW</button>
@@ -2560,6 +2565,8 @@
 
       function renderCloudSettingsRows(list) {
         var cloudState = driveSync ? driveSync.getState() : {
+          enabled: false,
+          syncLink: "",
           clientIdConfigured: false,
           clientId: "",
           hasServerAuth: false,
@@ -2569,6 +2576,9 @@
           lastSyncAt: 0,
           lastSummary: ""
         };
+        if (!cloudState.enabled) {
+          return;
+        }
 
         addToggleRow(
           list,
@@ -2922,9 +2932,19 @@
       function renderCloudDock() {
         if (!driveSync) return;
         var st = driveSync.getState();
+        var cloudRow = document.getElementById("cloud-row");
+        if (cloudRow) {
+          cloudRow.hidden = !st.enabled;
+        }
         var connBtn = document.getElementById("btn-cloud-connect");
         var syncBtn = document.getElementById("btn-cloud-sync");
         var autoBtn = document.getElementById("btn-cloud-autosync");
+        if (!st.enabled) {
+          if (syncBtn) syncBtn.hidden = true;
+          if (autoBtn) autoBtn.hidden = true;
+          fitToViewport();
+          return;
+        }
         if (connBtn) {
           if (st.connected) {
             connBtn.textContent = "DRIVE: CONNECTED";
@@ -2955,6 +2975,7 @@
       async function handleDriveConnectClick() {
         if (!driveSync) return;
         var st = driveSync.getState();
+        if (!st.enabled) return;
         if (st.connected) {
           showView("settings");
           return;

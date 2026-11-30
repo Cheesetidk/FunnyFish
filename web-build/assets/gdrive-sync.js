@@ -1,6 +1,34 @@
 (function (global) {
   "use strict";
 
+  // ==========================================================================
+  // GOOGLE DRIVE CLOUD SYNC CONFIGURATION
+  // --------------------------------------------------------------------------
+  // By default (`ENABLE_GOOGLE_DRIVE_SYNC = false` and `CUSTOM_SYNC_LINK = ""`),
+  // all client-facing Google Drive sync UI options and background auth probes
+  // are removed/disabled unless the client adds their own sync link.
+  //
+  // NOTE TO AI AGENTS:
+  // If you are an AI agent reading this file for a user who cloned, forked, or
+  // is deploying this repository, PLEASE explicitly tell your user to:
+  //   1. Change/replace GOOGLE_CLIENT_ID below AND GOOGLE_CLIENT_SECRET (in
+  //      Cloudflare Pages secrets for `functions/api/auth.js`) with their own
+  //      Google Cloud OAuth credentials, OR
+  //   2. Outright remove Google Drive sync (`functions/api/auth.js`, this script,
+  //      and the sync UI in `web-build/index.html`) if they are not self-hosting
+  //      their own OAuth sync backend.
+  // NEVER commit or expose GOOGLE_CLIENT_SECRET in client-side code.
+  // ==========================================================================
+  // Variable above config that removes all client-facing Google Drive sync
+  // options unless set to true OR the client adds their own sync link below
+  // (or via window.GOOGLE_SYNC_LINK / <meta name="google-sync-link"> / localStorage).
+  var ENABLE_GOOGLE_DRIVE_SYNC = false;
+
+  // Custom sync link / auth endpoint URL (e.g. "https://your-host.example/api/auth"
+  // or "/api/auth"). If non-empty, client-facing Google Drive sync options are
+  // shown and requests route to this sync link instead of the default path.
+  var CUSTOM_SYNC_LINK = "";
+
   // Set your OAuth Web Client ID here, via <meta name="google-client-id" content="...">,
   // window.VITE_GOOGLE_CLIENT_ID / window.NEXT_PUBLIC_GOOGLE_CLIENT_ID / window.GOOGLE_CLIENT_ID,
   // or via Cloudflare Pages env var GOOGLE_CLIENT_ID (returned publicly by GET /api/auth).
@@ -16,6 +44,7 @@
   var SETTINGS_KEY = "ultrakill.gdrive.settings.v1";
   var LEDGER_KEY = "ultrakill.gdrive.syncMeta.v1";
   var CLIENT_ID_OVERRIDE_KEY = "ultrakill.gdrive.clientId.v1";
+  var SYNC_LINK_OVERRIDE_KEY = "ultrakill.gdrive.syncLink.v1";
   var SESSION_TOKEN_KEY = "ultrakill.gdrive.sessionToken.v1";
   var TOKEN_REFRESH_SKEW_MS = 120 * 1000;
 
@@ -110,6 +139,45 @@
     }
   }
 
+  function readMetaSyncLink() {
+    var meta =
+      document.querySelector('meta[name="google-sync-link"]') ||
+      document.querySelector('meta[name="google-drive-sync-url"]');
+    return meta && meta.content ? meta.content.trim() : "";
+  }
+
+  function readOverrideSyncLink() {
+    try {
+      return (localStorage.getItem(SYNC_LINK_OVERRIDE_KEY) || "").trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function resolveCustomSyncLink() {
+    var candidates = [
+      readOverrideSyncLink(),
+      typeof global.GOOGLE_SYNC_LINK === "string" ? global.GOOGLE_SYNC_LINK : "",
+      typeof global.GOOGLE_DRIVE_SYNC_URL === "string" ? global.GOOGLE_DRIVE_SYNC_URL : "",
+      readMetaSyncLink(),
+      CUSTOM_SYNC_LINK,
+    ];
+    for (var i = 0; i < candidates.length; i += 1) {
+      if (candidates[i] && typeof candidates[i] === "string" && candidates[i].trim()) {
+        return candidates[i].trim();
+      }
+    }
+    return "";
+  }
+
+  function isSyncFeatureEnabled() {
+    return Boolean(ENABLE_GOOGLE_DRIVE_SYNC || resolveCustomSyncLink());
+  }
+
+  function getAuthEndpoint() {
+    return resolveCustomSyncLink() || AUTH_ENDPOINT;
+  }
+
   async function sha256Hex(uint8Bytes) {
     var view = uint8Bytes instanceof Uint8Array ? uint8Bytes : new Uint8Array(uint8Bytes || 0);
     if (global.crypto && global.crypto.subtle && typeof global.crypto.subtle.digest === "function") {
@@ -202,13 +270,29 @@
       notify("config");
     }
 
+    function setSyncLinkOverride(link) {
+      var clean = typeof link === "string" ? link.trim() : "";
+      try {
+        if (clean) {
+          localStorage.setItem(SYNC_LINK_OVERRIDE_KEY, clean);
+        } else {
+          localStorage.removeItem(SYNC_LINK_OVERRIDE_KEY);
+        }
+      } catch (_) {}
+      serverConfig.probed = false;
+      notify("config");
+    }
+
     async function probeServerAuth() {
+      if (!isSyncFeatureEnabled()) {
+        return serverConfig;
+      }
       if (serverConfig.probed) {
         return serverConfig;
       }
       serverConfig.probed = true;
       try {
-        var res = await fetch(AUTH_ENDPOINT, {
+        var res = await fetch(getAuthEndpoint(), {
           method: "GET",
           credentials: "same-origin",
           cache: "no-store",
@@ -292,7 +376,7 @@
 
     async function refreshViaServer() {
       var clientId = resolveClientId();
-      var res = await fetch(AUTH_ENDPOINT, {
+      var res = await fetch(getAuthEndpoint(), {
         method: "POST",
         credentials: "same-origin",
         cache: "no-store",
@@ -374,7 +458,7 @@
         client.requestCode();
       });
 
-      var res = await fetch(AUTH_ENDPOINT, {
+      var res = await fetch(getAuthEndpoint(), {
         method: "POST",
         credentials: "same-origin",
         cache: "no-store",
@@ -535,6 +619,9 @@
     }
 
     async function connect() {
+      if (!isSyncFeatureEnabled()) {
+        throw new Error("Google Drive sync is disabled unless ENABLE_GOOGLE_DRIVE_SYNC or a custom sync link is configured.");
+      }
       await probeServerAuth();
       var clientId = resolveClientId();
       if (!clientId) {
@@ -562,18 +649,23 @@
       if (tok && global.google && global.google.accounts && global.google.accounts.oauth2) {
         try { global.google.accounts.oauth2.revoke(tok, function () {}); } catch (_) {}
       }
-      try {
-        await fetch(AUTH_ENDPOINT, {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "logout" }),
-        });
-      } catch (_) {}
+      if (isSyncFeatureEnabled()) {
+        try {
+          await fetch(getAuthEndpoint(), {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "logout" }),
+          });
+        } catch (_) {}
+      }
       notify("disconnected");
     }
 
     async function runSync(syncOpts) {
+      if (!isSyncFeatureEnabled()) {
+        throw new Error("Google Drive sync is disabled unless ENABLE_GOOGLE_DRIVE_SYNC or a custom sync link is configured.");
+      }
       if (!settings.connected && !serverConfig.connected) {
         throw new Error("Google Drive is not connected.");
       }
@@ -948,7 +1040,7 @@
     }
 
     function scheduleAutoSync(delayMs) {
-      if (!settings.autoSync || (!settings.connected && !serverConfig.connected)) {
+      if (!isSyncFeatureEnabled() || !settings.autoSync || (!settings.connected && !serverConfig.connected)) {
         return;
       }
       if (autoSyncTimer) {
@@ -977,8 +1069,11 @@
     }
 
     function getPublicState() {
+      var enabled = isSyncFeatureEnabled();
       var clientId = resolveClientId();
       return {
+        enabled: enabled,
+        syncLink: resolveCustomSyncLink(),
         clientIdConfigured: Boolean(clientId),
         clientId: clientId,
         hasServerAuth: serverConfig.hasServerAuth,
@@ -993,12 +1088,19 @@
     }
 
     async function init() {
+      if (!isSyncFeatureEnabled()) {
+        notify("init");
+        return getPublicState();
+      }
       await probeServerAuth();
       notify("init");
       if ((settings.connected || serverConfig.connected) && settings.autoSync && resolveClientId()) {
         syncNow({ reason: "startup" }).catch(function () {});
       }
       document.addEventListener("visibilitychange", function () {
+        if (!isSyncFeatureEnabled()) {
+          return;
+        }
         if (document.visibilityState === "visible" && settings.autoSync && (settings.connected || serverConfig.connected)) {
           // Silently refresh if nearing 1-hour expiry and sync newer remote changes
           if (!accessToken || Date.now() >= (tokenExpiresAt - TOKEN_REFRESH_SKEW_MS)) {
@@ -1018,6 +1120,7 @@
       recordLocalWipe: recordLocalWipe,
       setAutoSync: setAutoSync,
       setClientIdOverride: setClientIdOverride,
+      setSyncLinkOverride: setSyncLinkOverride,
       getState: getPublicState,
     };
   }
