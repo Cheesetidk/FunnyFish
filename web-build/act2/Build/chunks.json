@@ -25,23 +25,5 @@
         "mime": "application/wasm"
       }
     ]
-  },
-  "data": {
-    "file": "act2.data",
-    "size": 305103357,
-    "compressedSize": 228290850,
-    "hash": "074c3db5fb9af9714770401b",
-    "compression": "gzip",
-    "parts": [
-      "act2.data.gz.part0",
-      "act2.data.gz.part1",
-      "act2.data.gz.part2",
-      "act2.data.gz.part3",
-      "act2.data.gz.part4",
-      "act2.data.gz.part5",
-      "act2.data.gz.part6",
-      "act2.data.gz.part7",
-      "act2.data.gz.part8"
-    ]
   }
 }

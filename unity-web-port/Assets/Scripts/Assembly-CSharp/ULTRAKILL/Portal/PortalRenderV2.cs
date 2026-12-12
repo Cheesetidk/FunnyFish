@@ -88,6 +88,8 @@ namespace ULTRAKILL.Portal
 			internal float fogEnd;
 
 			internal float4 clipPlane;
+
+			internal float4 parentClipPlane;
 		}
 
 		internal struct PrepassData
@@ -1006,8 +1008,8 @@ namespace ULTRAKILL.Portal
 			PostProcessV2_Handler instance = MonoSingleton<PostProcessV2_Handler>.Instance;
 			cb.SetRenderTarget(instance.mainTex, instance.depthBuffer.depthBuffer);
 			cb.ClearRenderTarget(clearDepth: true, clearColor: true, fogColor);
-			cb.SetRenderTarget(portalOcclusionDataIdentifier);
-			cb.ClearRenderTarget(clearDepth: false, clearColor: true, Color.clear);
+			cb.SetRenderTarget(portalOcclusionDataIdentifier, instance.depthBuffer.depthBuffer);
+			cb.ClearRenderTarget(clearDepth: true, clearColor: true, Color.clear);
 			RenderTargetIdentifier renderTargetIdentifier = portalCompositeOcclusionDataIdentifiers[0];
 			cb.SetRenderTarget(renderTargetIdentifier);
 			cb.ClearRenderTarget(clearDepth: false, clearColor: true, Color.clear);
@@ -1082,8 +1084,12 @@ namespace ULTRAKILL.Portal
 					}
 					cb.SetGlobalFloat(InMirroredSpaceID, scene.nativeScene.renderPortals[reference.parentHandleIndex].renderData.mirror ? 1f : 0f);
 					int submeshIndex = reference.parentHandleIndex + 1;
+					cb.SetGlobalTexture(portalDepthID, instance.depthBuffer);
+					cb.SetGlobalTexture(portalOcclusionDataID, portalOcclusionDataIdentifier);
 					cb.DrawMesh(totalPortalMesh, identityMatrix, portalCompositeMaterial, submeshIndex, 2);
 					cb.DrawMesh(totalPortalMesh, identityMatrix, portalCompositeMaterial, submeshIndex, 3);
+					cb.SetGlobalTexture(portalDepthID, Texture2D.blackTexture);
+					cb.SetGlobalTexture(portalOcclusionDataID, Texture2D.blackTexture);
 					cb.SetInvertCulling(invertCulling: false);
 					cb.SetRenderTarget(portalOcclusionDataIdentifier, instance.depthBuffer.depthBuffer);
 					cb.ClearRenderTarget(clearDepth: true, clearColor: true, Color.clear);
@@ -1255,7 +1261,7 @@ namespace ULTRAKILL.Portal
 					}
 					int depthSortedIndex = onscreenPortalData.depthSortedIndex;
 					recursionPortalDraw.SetGlobalFloat(portalBitMaxValueID, OCCLUSION_BIT_SCALE);
-					recursionPortalDraw.SetGlobalFloat(skipOcclusionDiscardID, (depthSortedIndex >= OCCLUSION_MAX_BITS) ? 1f : 0f);
+					recursionPortalDraw.SetGlobalFloat(skipOcclusionDiscardID, (!doOcclusionPass || depthSortedIndex >= OCCLUSION_MAX_BITS) ? 1f : 0f);
 					recursionPortalDraw.SetGlobalVector(portalDrawBitID, IndexToBitMask(depthSortedIndex));
 					recursionPortalDraw.DrawMesh(totalPortalMesh, identity, portalCompositeMaterial, handleIndex + 1, 4);
 					int num2 = ((nativePortal.handle.side == PortalSide.Enter) ? 1 : (-1));
@@ -1401,7 +1407,10 @@ namespace ULTRAKILL.Portal
 						{
 							cb.SetViewProjectionMatrices(renderData.enterViewMatrix, defaultProjectionMatrix);
 						}
+						Vector4 parentClipVal = Unsafe.As<float4, Vector4>(ref renderData.parentClipPlane);
+						cb.SetGlobalVector(portalClipPlaneID, parentClipVal);
 						cb.DrawMesh(totalPortalMesh, identity, portalCompositeMaterial, handleIndex + 1, 2);
+						cb.SetGlobalVector(portalClipPlaneID, value);
 						cb.SetInvertCulling(invertCulling: false);
 						if (unsafeReadOnlyPtr2[(int)renderData.parentIndex].renderData.mirror ^ renderData.inMirroredSpace)
 						{
@@ -1437,6 +1446,38 @@ namespace ULTRAKILL.Portal
 		internal void SetPortalOcclusion(bool enabled)
 		{
 			doOcclusionPass = enabled;
+		}
+
+		internal string GetParityDebugSummary()
+		{
+			var sb = new System.Text.StringBuilder();
+			sb.Append("occ=").Append(doOcclusionPass ? "1" : "0");
+			sb.Append(" bitset=0x").Append(occlusionBitset.ToString("X"));
+			sb.Append(" maxBits=").Append(OCCLUSION_MAX_BITS);
+			sb.Append(" onscreen=").Append(onscreenPortalData.IsCreated ? onscreenPortalData.Length : 0);
+			sb.Append(" renders=").Append(renderDatas.IsCreated ? renderDatas.Length : 0);
+			if (renderDatas.IsCreated && onscreenPortalData.IsCreated && scene != null && scene.nativeScene.valid)
+			{
+				for (int i = 0; i < renderDatas.Length; i++)
+				{
+					RenderData rd = renderDatas[i];
+					OnscreenPortalData od = onscreenPortalData[rd.onscreenIndex];
+					bool vis = !doOcclusionPass || (rd.onscreenIndex < portalVisibility.Length && portalVisibility[rd.onscreenIndex]);
+					NativePortal np = scene.nativeScene.renderPortals[rd.handleIndex];
+					Portal pObj = scene.GetPortalObject(np.handle);
+					string pname = (pObj != null) ? pObj.name : ("h" + rd.handleIndex);
+					sb.Append(" | [").Append(i).Append("] ").Append(pname)
+					  .Append(" d=").Append(rd.depth)
+					  .Append(" h=").Append(rd.handleIndex)
+					  .Append(" os=").Append(rd.onscreenIndex)
+					  .Append(" ds=").Append(od.depthSortedIndex)
+					  .Append(" par=").Append(rd.parentIndex == ushort.MaxValue ? -1 : rd.parentIndex)
+					  .Append(" vis=").Append(vis ? "1" : "0")
+					  .Append(" mir=").Append(rd.inMirroredSpace ? "1" : "0").Append("/").Append(rd.outMirroredSpace ? "1" : "0")
+					  .Append(" nc=").Append(od.nearClip.ToString("F3"));
+				}
+			}
+			return sb.ToString();
 		}
 
 		internal void GetOcclusionResults()
@@ -1599,7 +1640,8 @@ namespace ULTRAKILL.Portal
 						fogColor = lastFogData.fogColor,
 						fogStart = lastFogData.fogStart,
 						fogEnd = lastFogData.fogEnd,
-						clipPlane = plane
+						clipPlane = plane,
+						parentClipPlane = portalView.clipPlane
 					});
 					int ignoreIndex = (nativePortal.renderData.mirror ? handleIndex : ((handle.side == PortalSide.Enter) ? (handleIndex + 1) : (handleIndex - 1)));
 					portalViewStack[j] = new PortalView

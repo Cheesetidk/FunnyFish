@@ -772,9 +772,11 @@ Shader "ULTRAKILL/Master" {
 				#if defined(DISTANCE_FADE) || defined(LIMBO_WATER_FADE)
 				{
 					float camDist = i.uv1.w;
+					float fadeDenom = _FarClip - _NearClip;
+					fadeDenom = (abs(fadeDenom) < 0.001) ? ((fadeDenom >= 0.0) ? 0.001 : -0.001) : fadeDenom;
 					float fadeAlpha = 1.0;
 					#ifdef DISTANCE_FADE
-					fadeAlpha = saturate((camDist - _NearClip) / max(_FarClip - _NearClip, 0.001));
+					fadeAlpha = saturate((camDist - _NearClip) / fadeDenom);
 					#endif
 					#ifdef LIMBO_WATER_FADE
 					#if !defined(UNITY_WEBGL) && !defined(SHADER_API_GLES3) && !defined(SHADER_API_GLES)
@@ -782,14 +784,15 @@ Shader "ULTRAKILL/Master" {
 					for (int fi = 0; fi < fpCount; fi++) {
 						float4 fp = _FadePositions[fi];
 						float d = distance(i.worldPos, fp.xyz);
-						float localFade = saturate((d - _NearClip) / max(_FarClip - _NearClip, 0.001));
+						float localFade = saturate((d - _NearClip) / fadeDenom);
 						fadeAlpha = min(fadeAlpha, localFade);
 					}
 					#else
-					fadeAlpha = min(fadeAlpha, saturate((camDist - _NearClip) / max(_FarClip - _NearClip, 0.001)));
+					fadeAlpha = min(fadeAlpha, saturate((camDist - _NearClip) / fadeDenom));
 					#endif
 					#endif
 					if (_UseSoftFade > 0.5) {
+						if (fadeAlpha <= 0.0005) discard;
 						albedo.a *= fadeAlpha;
 					} else {
 						float2 scrUV = (i.screenPos.xy / max(i.screenPos.w, 0.0001)) * _ScreenParams.xy * 0.25;

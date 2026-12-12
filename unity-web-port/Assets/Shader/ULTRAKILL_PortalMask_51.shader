@@ -128,7 +128,7 @@ Shader "ULTRAKILL/PortalMask" {
             ENDCG
         }
 
-        // Pass 3: Propagate nested _PortalOcclusionData bits & clear depth inside Stencil == 1 to far plane
+        // Pass 3: Propagate nested _PortalOcclusionData bits & depth inside Stencil == 1
         Pass
         {
             Cull Back
@@ -149,33 +149,36 @@ Shader "ULTRAKILL/PortalMask" {
             #pragma target 3.0
             #include "UnityCG.cginc"
 
-            sampler2D_float _PortalOcclusionData;
-            float _InMirroredSpace;
+            sampler2D _PortalOcclusionData;
+            UNITY_DECLARE_DEPTH_TEXTURE(_PortalDepth);
 
             struct appdata { float4 vertex : POSITION; };
             struct v2f { float4 pos : SV_POSITION; float4 screenPos : TEXCOORD0; };
+            struct fragOut { float4 col : SV_Target; float depth : SV_Depth; };
 
             v2f vert(appdata v)
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.screenPos = ComputeScreenPos(o.pos);
-                #if defined(UNITY_REVERSED_Z)
-                    o.pos.z = 0.0;
-                #else
-                    o.pos.z = o.pos.w;
-                #endif
                 return o;
             }
 
-            float4 frag(v2f i) : SV_Target
+            fragOut frag(v2f i)
             {
                 float2 uv = i.screenPos.xy / max(i.screenPos.w, 1e-5);
-                if (_InMirroredSpace > 0.5)
-                {
-                    uv.x = 1.0 - uv.x;
-                }
-                return tex2D(_PortalOcclusionData, uv);
+                float d = SAMPLE_DEPTH_TEXTURE(_PortalDepth, uv);
+                #if defined(UNITY_REVERSED_Z)
+                    if (d == 0.0) discard;
+                #else
+                    if (d >= 0.99999) discard;
+                #endif
+                float4 occ = tex2D(_PortalOcclusionData, uv);
+                if (dot(occ, occ) == 0.0) discard;
+                fragOut o;
+                o.col = occ;
+                o.depth = d;
+                return o;
             }
             ENDCG
         }
