@@ -25,5 +25,20 @@
         "mime": "application/wasm"
       }
     ]
+  },
+  "data": {
+    "file": "prelude.data",
+    "size": 178361187,
+    "compressedSize": 138069385,
+    "hash": "1dbf3a14b2264797a4283228",
+    "compression": "gzip",
+    "parts": [
+      "prelude.data.gz.part0",
+      "prelude.data.gz.part1",
+      "prelude.data.gz.part2",
+      "prelude.data.gz.part3",
+      "prelude.data.gz.part4",
+      "prelude.data.gz.part5"
+    ]
   }
 }

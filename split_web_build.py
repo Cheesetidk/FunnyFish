@@ -221,7 +221,8 @@ def deduplicate_streaming_assets(root: pathlib.Path, assets_dir: pathlib.Path, c
     return None
 
 
-def data_manifest_is_current(build_dir: pathlib.Path, data_path: pathlib.Path, chunk_bytes: int) -> dict | None:
+def existing_data_manifest(build_dir: pathlib.Path, chunk_bytes: int) -> dict | None:
+    """Return existing data descriptor from chunks.json when its split parts exist on disk."""
     manifest_path = build_dir / "chunks.json"
     if not manifest_path.exists():
         return None
@@ -232,14 +233,23 @@ def data_manifest_is_current(build_dir: pathlib.Path, data_path: pathlib.Path, c
     if manifest.get("format") != "ukpack-v1" or manifest.get("chunkBytes") != chunk_bytes:
         return None
     data_info = manifest.get("data")
-    if not data_info or data_info.get("compression") != "gzip":
+    if not isinstance(data_info, dict) or data_info.get("compression") != "gzip":
+        return None
+    parts = data_info.get("parts") or []
+    if not parts or not all((build_dir / p).is_file() for p in parts):
+        return None
+    if "compressedSize" in data_info and sum((build_dir / p).stat().st_size for p in parts) != data_info["compressedSize"]:
+        return None
+    return data_info
+
+
+def data_manifest_is_current(build_dir: pathlib.Path, data_path: pathlib.Path, chunk_bytes: int) -> dict | None:
+    data_info = existing_data_manifest(build_dir, chunk_bytes)
+    if not data_info:
         return None
     if data_info.get("size") != data_path.stat().st_size:
         return None
     if data_info.get("hash") != sha256_file(data_path)[:24]:
-        return None
-    parts = data_info.get("parts") or []
-    if not parts or not all((build_dir / p).exists() for p in parts):
         return None
     return data_info
 
@@ -248,7 +258,7 @@ def process_chapter_data(ch_dir: pathlib.Path, chunk_bytes: int, level: int, for
     build_dir = ch_dir / "Build"
     data_path = find_single(build_dir, ch_dir.name, ".data")
     if not data_path:
-        return ch_dir.name, None
+        return ch_dir.name, existing_data_manifest(build_dir, chunk_bytes)
 
     if not force:
         existing = data_manifest_is_current(build_dir, data_path, chunk_bytes)
