@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading;
 using Newtonsoft.Json;
 using ULTRAKILL.Cheats;
+using ULTRAKILL.Portal;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -53,6 +54,7 @@ public class ParityBridge : MonoBehaviour
         public float charge = -1f;
         public bool hideHud = false;
         public bool clearEnemies = true;
+        public bool occlusionEnabled = true;
     }
 
     [Serializable]
@@ -237,6 +239,10 @@ public class ParityBridge : MonoBehaviour
     private void ApplyFrameStabilizers()
     {
         AudioListener.volume = 0f;
+#if !UNITY_WEBGL && !UNITY_EDITOR
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+#endif
         if (_freezeActive)
         {
             NewMovement nm = MonoSingleton<NewMovement>.Instance;
@@ -368,6 +374,28 @@ public class ParityBridge : MonoBehaviour
                     break;
                 case "weapon":
                     HandleWeapon(req);
+                    break;
+                case "set_occlusion":
+#if UNITY_WEBGL || UNITY_EDITOR
+                    if (MonoSingleton<PortalManagerV2>.Instance != null)
+                    {
+                        MonoSingleton<PortalManagerV2>.Instance.SetPortalOcclusion(req.occlusionEnabled);
+                    }
+#endif
+                    break;
+                case "portal_debug":
+                    break;
+                case "kill_enemies":
+                    {
+                        EnemyIdentifier[] all = Object.FindObjectsByType<EnemyIdentifier>(FindObjectsSortMode.None);
+                        for (int i = 0; i < all.Length; i++)
+                        {
+                            if (all[i] != null && !all[i].dead)
+                            {
+                                all[i].InstaKill();
+                            }
+                        }
+                    }
                     break;
                 default:
                     resp.ok = false;
@@ -812,6 +840,12 @@ public class ParityBridge : MonoBehaviour
                     }
                 }
                 resp.debugInfo = sb.ToString();
+#if UNITY_WEBGL || UNITY_EDITOR
+                if (MonoSingleton<PortalManagerV2>.Instance != null && MonoSingleton<PortalManagerV2>.Instance.render != null)
+                {
+                    resp.debugInfo += " || PORTALS: " + MonoSingleton<PortalManagerV2>.Instance.render.GetParityDebugSummary();
+                }
+#endif
             }
         }
 

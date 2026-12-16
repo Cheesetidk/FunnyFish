@@ -30,6 +30,9 @@ Shader "ULTRAKILL/PortalMask" {
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
+                #if defined(SHADER_API_GLES3)
+                    if (o.pos.w > 0.0 && o.pos.z < -o.pos.w) o.pos.z = -o.pos.w * 0.9999;
+                #endif
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
                 return o;
             }
@@ -107,6 +110,9 @@ Shader "ULTRAKILL/PortalMask" {
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
+                #if defined(SHADER_API_GLES3)
+                    if (o.pos.w > 0.0 && o.pos.z < -o.pos.w) o.pos.z = -o.pos.w * 0.9999;
+                #endif
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
                 return o;
             }
@@ -122,14 +128,14 @@ Shader "ULTRAKILL/PortalMask" {
             ENDCG
         }
 
-        // Pass 3: Clear depth inside Stencil == 1 to far plane
+        // Pass 3: Propagate nested _PortalOcclusionData bits & depth inside Stencil == 1
         Pass
         {
             Cull Back
             ZClip Off
             ZTest Always
             ZWrite On
-            ColorMask 0
+            Blend One One
 
             Stencil
             {
@@ -143,24 +149,36 @@ Shader "ULTRAKILL/PortalMask" {
             #pragma target 3.0
             #include "UnityCG.cginc"
 
+            sampler2D _PortalOcclusionData;
+            UNITY_DECLARE_DEPTH_TEXTURE(_PortalDepth);
+
             struct appdata { float4 vertex : POSITION; };
-            struct v2f { float4 pos : SV_POSITION; };
+            struct v2f { float4 pos : SV_POSITION; float4 screenPos : TEXCOORD0; };
+            struct fragOut { float4 col : SV_Target; float depth : SV_Depth; };
 
             v2f vert(appdata v)
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
-                #if defined(UNITY_REVERSED_Z)
-                    o.pos.z = 0.0;
-                #else
-                    o.pos.z = o.pos.w;
-                #endif
+                o.screenPos = ComputeScreenPos(o.pos);
                 return o;
             }
 
-            half4 frag(v2f i) : SV_Target
+            fragOut frag(v2f i)
             {
-                return 0;
+                float2 uv = i.screenPos.xy / max(i.screenPos.w, 1e-5);
+                float d = SAMPLE_DEPTH_TEXTURE(_PortalDepth, uv);
+                #if defined(UNITY_REVERSED_Z)
+                    if (d == 0.0) discard;
+                #else
+                    if (d >= 0.99999) discard;
+                #endif
+                float4 occ = tex2D(_PortalOcclusionData, uv);
+                if (dot(occ, occ) == 0.0) discard;
+                fragOut o;
+                o.col = occ;
+                o.depth = d;
+                return o;
             }
             ENDCG
         }
@@ -184,6 +202,7 @@ Shader "ULTRAKILL/PortalMask" {
             float4 _PortalDrawBit;
             float _SkipOcclusionDiscard;
             float _InMirroredSpace;
+            float _PortalBitMaxValue;
 
             struct appdata { float4 vertex : POSITION; };
             struct v2f { float4 pos : SV_POSITION; float4 screenPos : TEXCOORD0; };
@@ -210,9 +229,10 @@ Shader "ULTRAKILL/PortalMask" {
                     {
                         uv.x = 1.0 - uv.x;
                     }
+                    float bitScale = (_PortalBitMaxValue > 1.0) ? _PortalBitMaxValue : 65535.0;
                     float4 occ = tex2D(_PortalCompositeOcclusion, uv);
-                    uint4 occBits = (uint4)round(saturate(occ) * 65535.0);
-                    uint4 reqBits = (uint4)round(saturate(_PortalDrawBit) * 65535.0);
+                    uint4 occBits = (uint4)round(saturate(occ) * bitScale);
+                    uint4 reqBits = (uint4)round(saturate(_PortalDrawBit) * bitScale);
                     uint4 maskHit = occBits & reqBits;
                     if ((maskHit.x | maskHit.y | maskHit.z | maskHit.w) == 0u)
                     {
@@ -259,6 +279,9 @@ Shader "ULTRAKILL/PortalMask" {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.screenPos = ComputeScreenPos(o.pos);
+                #if defined(SHADER_API_GLES3)
+                    if (o.pos.w > 0.0 && o.pos.z < -o.pos.w) o.pos.z = -o.pos.w * 0.9999;
+                #endif
                 return o;
             }
 
@@ -308,6 +331,9 @@ Shader "ULTRAKILL/PortalMask" {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.screenPos = ComputeScreenPos(o.pos);
+                #if defined(SHADER_API_GLES3)
+                    if (o.pos.w > 0.0 && o.pos.z < -o.pos.w) o.pos.z = -o.pos.w * 0.9999;
+                #endif
                 return o;
             }
 
